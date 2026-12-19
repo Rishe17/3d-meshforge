@@ -24,7 +24,10 @@ from ..pipeline import (
 from .jobs import JobManager
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
-FRONTEND_DIR = ROOT_DIR / "frontend"
+_env_frontend = os.environ.get("MESHFORGE_FRONTEND_DIR")
+FRONTEND_DIR = Path(_env_frontend) if _env_frontend else (ROOT_DIR / "frontend")
+if not FRONTEND_DIR.exists() and (Path.cwd() / "frontend").exists():
+    FRONTEND_DIR = Path.cwd() / "frontend"
 DEFAULT_JOBS_DIR = Path(os.environ.get("MESHFORGE_JOBS_DIR", str(ROOT_DIR / "jobs")))
 
 

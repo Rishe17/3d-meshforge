@@ -1,0 +1,17 @@
+services:
+  meshforge:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: 3d-meshforge:latest
+    container_name: 3d-meshforge
+    ports:
+      - "8000:8000"
+    environment:
+      - MESHFORGE_JOBS_DIR=/app/jobs
+      - MESHFORGE_FRONTEND_DIR=/app/frontend
+      - MPLBACKEND=Agg
+    volumes:
+      - ./jobs:/app/jobs
+      - ./outputs:/app/outputs
+    restart: unless-stopped
