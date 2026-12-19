@@ -1,6 +1,7 @@
-"""Core 3D point-cloud processing pipeline."""
+"""Core 3D point-cloud processing pipeline and Tier-3 modules."""
 
-from .ingest import load_point_cloud, intensity_to_rgb
+from .compare import compare_geometries
+from .ingest import intensity_to_rgb, load_point_cloud
 from .postprocess import (
     cleanup_mesh,
     decimate_and_smooth,
@@ -11,10 +12,14 @@ from .postprocess import (
 )
 from .preprocess import adaptive_downsample, estimate_spacing, preprocess_point_cloud
 from .reconstruct import reconstruct_bpa, reconstruct_mesh, reconstruct_poisson
+from .segment import segment_point_cloud
+from .tiling import build_spatial_tiles, run_tiled_streaming
 
 __all__ = [
     "adaptive_downsample",
+    "build_spatial_tiles",
     "cleanup_mesh",
+    "compare_geometries",
     "decimate_and_smooth",
     "estimate_spacing",
     "export_mesh",
@@ -26,5 +31,7 @@ __all__ = [
     "reconstruct_mesh",
     "reconstruct_poisson",
     "run_conversion_pipeline",
+    "run_tiled_streaming",
+    "segment_point_cloud",
     "write_report",
 ]
