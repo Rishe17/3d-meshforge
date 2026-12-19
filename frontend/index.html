@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3d-meshforge — Spatial Digital Twin &amp; QA Engine</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.14);
+      --ok: #26d14d;
+      --warn: #f5c71f;
+      --err: #e6332e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+    aside {
+      width: 340px;
+      min-width: 300px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+    }
+    header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: 0.3px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    nav.tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+    }
+    nav.tabs button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 10px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    nav.tabs button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: rgba(56, 189, 248, 0.06);
+    }
+    .tab-panel {
+      display: none;
+      padding: 14px 16px;
+      overflow-y: auto;
+      flex: 1;
+      gap: 12px;
+      flex-direction: column;
+    }
+    .tab-panel.active { display: flex; }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    label.inline {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+    input[type="file"], input[type="number"], select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      color: #04121b;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.secondary.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .progress-wrap {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 12px;
+    }
+    .bar {
+      height: 7px;
+      background: #21262d;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .bar > div {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+    .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 12px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+    }
+    .kpi .val { font-size: 16px; font-weight: 700; color: var(--text); }
+    .kpi .lbl { font-size: 11px; color: var(--muted); }
+    .seg-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      cursor: pointer;
+    }
+    .seg-item:hover { border-color: var(--accent); }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+    .legend { display: flex; gap: 10px; font-size: 11px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 4px; }
+    main { flex: 1; position: relative; }
+    #canvas-host { width: 100%; height: 100%; }
+    #hud {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .hud-pill {
+      background: rgba(22, 27, 34, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--text);
+      backdrop-filter: blur(6px);
+    }
+    #measure-banner {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(22, 27, 34, 0.92);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      display: none;
+    }
+    a.dl {
+      text-decoration: none;
+      color: var(--accent);
+      font-size: 11px;
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--panel);
+    }
+    a.dl:hover { border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <aside>
+    <header>
+      <h1>3d-meshforge</h1>
+      <span class="badge" id="lod-badge">Ready</span>
+    </header>
+
+    <nav class="tabs">
+      <button class="active" data-tab="convert">Convert</button>
+      <button data-tab="outliner">Outliner</button>
+      <button data-tab="tools">Tools</button>
+      <button data-tab="qa">QA Compare</button>
+    </nav>
+
+    <!-- CONVERT TAB -->
+    <section class="tab-panel active" id="tab-convert">
+      <label>Point Cloud (.e57 / .ply / .pcd)
+        <input type="file" id="conv-file" accept=".e57,.ply,.pcd" />
+      </label>
+      <div class="row">
+        <label style="flex:1">Algorithm
+          <select id="conv-algo">
+            <option value="poisson">Screened Poisson</option>
+            <option value="bpa">Multi-Radius BPA</option>
+          </select>
+        </label>
+        <label style="flex:1">Colormap
+          <select id="conv-cmap">
+            <option value="viridis">viridis</option>
+            <option value="turbo">turbo</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label style="flex:1">Voxel Size (optional)
+          <input type="number" id="conv-voxel" step="0.005" min="0.001" placeholder="auto" />
+        </label>
+        <label style="flex:1">Poisson Depth
+          <input type="number" id="conv-depth" min="5" max="11" value="8" />
+        </label>
+      </div>
+      <label class="inline"><input type="checkbox" id="conv-streaming" /> Streaming Tiling &amp; LODs</label>
+      <label class="inline"><input type="checkbox" id="conv-segment" /> RANSAC + DBSCAN Segment</label>
+      <button class="primary" id="btn-convert">Run Conversion</button>
+
+      <div class="progress-wrap">
+        <div class="meta"><span id="conv-stage">Idle</span><span id="conv-pct">0%</span></div>
+        <div class="bar"><div id="conv-bar"></div></div>
+        <div class="meta"><span id="conv-ram">RAM: —</span><span id="conv-ws">WS: closed</span></div>
+      </div>
+
+      <div class="card" id="lod-controls" style="display:none">
+        <div style="margin-bottom:6px;font-weight:600">Progressive LOD</div>
+        <div class="row">
+          <button class="secondary" data-lod="low">Low</button>
+          <button class="secondary" data-lod="medium">Medium</button>
+          <button class="secondary" data-lod="high">High</button>
+        </div>
+      </div>
+
+      <div class="card" id="conv-downloads" style="display:none">
+        <div style="margin-bottom:6px;font-weight:600">Downloads</div>
+        <div class="row" id="conv-dl-links"></div>
+      </div>
+    </section>
+
+    <!-- OUTLINER TAB -->
+    <section class="tab-panel" id="tab-outliner">
+      <div class="muted" style="font-size:12px">Run conversion with Segmentation enabled to populate scene nodes from <code>segments.json</code>.</div>
+      <div id="outliner-list" style="display:flex;flex-direction:column;gap:6px"></div>
+    </section>
+
+    <!-- TOOLS TAB -->
+    <section class="tab-panel" id="tab-tools">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong>Cross-Section Clipping</strong>
+          <button class="secondary" id="btn-clip-reset">Reset</button>
+        </div>
+        <label>X Plane <span id="clip-x-val">100%</span>
+          <input type="range" id="clip-x" min="0" max="100" value="100" />
+        </label>
+        <label>Y Plane <span id="clip-y-val">100%</span>
+          <input type="range" id="clip-y" min="0" max="100" value="100" />
+        </label>
+        <label>Z Plane <span id="clip-z-val">100%</span>
+          <input type="range" id="clip-z" min="0" max="100" value="100" />
+        </label>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong>3D Tape Measure</strong>
+          <button class="secondary" id="btn-measure-clear">Clear</button>
+        </div>
+        <button class="secondary" id="btn-measure-toggle" style="width:100%">Enable Measure Mode</button>
+        <div id="measure-output" style="margin-top:8px;color:var(--muted);font-size:12px">
+          Click two points on the mesh surface to measure distance.
+        </div>
+      </div>
+    </section>
+
+    <!-- QA COMPARE TAB -->
+    <section class="tab-panel" id="tab-qa">
+      <label>Reference Scan / Mesh
+        <input type="file" id="qa-ref" accept=".e57,.ply,.pcd,.glb,.obj,.stl" />
+      </label>
+      <label>Target Scan / Mesh
+        <input type="file" id="qa-tgt" accept=".e57,.ply,.pcd,.glb,.obj,.stl" />
+      </label>
+      <label>Tolerance (mm)
+        <input type="number" id="qa-tol" min="0.5" step="0.5" value="10" />
+      </label>
+      <button class="primary" id="btn-qa">Run QA Inspection</button>
+
+      <div class="progress-wrap">
+        <div class="meta"><span id="qa-stage">Idle</span><span id="qa-pct">0%</span></div>
+        <div class="bar"><div id="qa-bar"></div></div>
+        <div class="meta"><span id="qa-ram">RAM: —</span><span id="qa-ws">WS: closed</span></div>
+      </div>
+
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--ok)"></i>&le; tol</span>
+        <span><i class="swatch" style="background:var(--warn)"></i>&le; 2&times;tol</span>
+        <span><i class="swatch" style="background:var(--err)"></i>&gt; 2&times;tol</span>
+      </div>
+
+      <div class="kpi-grid" id="qa-kpis" style="display:none">
+        <div class="kpi"><div class="val" id="kpi-rmse">—</div><div class="lbl">RMSE (mm)</div></div>
+        <div class="kpi"><div class="val" id="kpi-max">—</div><div class="lbl">Max Dev (mm)</div></div>
+        <div class="kpi"><div class="val" id="kpi-pct">—</div><div class="lbl">Within Tol</div></div>
+        <div class="kpi"><div class="val" id="kpi-fit">—</div><div class="lbl">ICP Fitness</div></div>
+      </div>
+      <div class="card" id="qa-downloads" style="display:none">
+        <div class="row" id="qa-dl-links"></div>
+      </div>
+    </section>
+  </aside>
+
+  <main>
+    <div id="canvas-host"></div>
+    <div id="hud">
+      <div class="hud-pill" id="hud-tris">Triangles: 0</div>
+      <div class="hud-pill" id="hud-mode">Orbit</div>
+    </div>
+    <div id="measure-banner"></div>
+  </main>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+    // Tabs
+    document.querySelectorAll("nav.tabs button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    // Three.js scene
+    const host = document.getElementById("canvas-host");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b0f14);
+
+    const camera = new THREE.PerspectiveCamera(50, host.clientWidth / host.clientHeight, 0.01, 500);
+    camera.position.set(3.2, 2.6, 3.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(host.clientWidth, host.clientHeight);
+    renderer.localClippingEnabled = true;
+    host.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0, 0.25, 0);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+    dirLight.position.set(5, 8, 6);
+    scene.add(dirLight);
+    const fillLight = new THREE.DirectionalLight(0x88bbff, 0.4);
+    fillLight.position.set(-5, -3, -4);
+    scene.add(fillLight);
+
+    const grid = new THREE.GridHelper(10, 20, 0x30363d, 0x1c2128);
+    scene.add(grid);
+
+    // Clipping planes (shared across all loaded materials)
+    const clipPlanes = [
+      new THREE.Plane(new THREE.Vector3(-1, 0, 0), 100),
+      new THREE.Plane(new THREE.Vector3(0, -1, 0), 100),
+      new THREE.Plane(new THREE.Vector3(0, 0, -1), 100),
+    ];
+
+    const loader = new GLTFLoader();
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    let activeModel = null;
+    let modelBounds = new THREE.Box3(new THREE.Vector3(-2, -2, -2), new THREE.Vector3(2, 2, 2));
+    let lodUrls = {};
+    let segmentNodes = new Map();
+    let activeSocket = null;
+
+    // Tape measure state
+    let measureEnabled = false;
+    let measurePoints = [];
+    const measureGroup = new THREE.Group();
+    scene.add(measureGroup);
+
+    function applyClippingToObject(obj) {
+      obj.traverse((child) => {
+        if (child.isMesh && child.material) {
+          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          mats.forEach((m) => {
+            m.clippingPlanes = clipPlanes;
+            m.clipShadows = true;
+            m.side = THREE.DoubleSide;
+            m.needsUpdate = true;
+          });
+        }
+      });
+    }
+
+    function countTriangles(obj) {
+      let total = 0;
+      obj.traverse((c) => {
+        if (c.isMesh && c.geometry) {
+          const g = c.geometry;
+          total += g.index ? g.index.count / 3 : g.attributes.position.count / 3;
+        }
+      });
+      return Math.round(total);
+    }
+
+    function fitCameraToBox(box) {
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z, 0.5);
+      const dist = maxDim * 1.65;
+      camera.position.set(center.x + dist, center.y + dist * 0.7, center.z + dist);
+      controls.target.copy(center);
+      controls.update();
+    }
+
+    function updateClipPlanes() {
+      const min = modelBounds.min;
+      const max = modelBounds.max;
+      const pad = 0.05;
+      const vals = [
+        Number(document.getElementById("clip-x").value),
+        Number(document.getElementById("clip-y").value),
+        Number(document.getElementById("clip-z").value),
+      ];
+      ["x", "y", "z"].forEach((axis, i) => {
+        document.getElementById(`clip-${axis}-val`).textContent = `${vals[i]}%`;
+        const t = vals[i] / 100;
+        const limit = (min[axis] - pad) + t * ((max[axis] + pad) - (min[axis] - pad));
+        clipPlanes[i].constant = limit;
+      });
+    }
+
+    ["clip-x", "clip-y", "clip-z"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateClipPlanes);
+    });
+    document.getElementById("btn-clip-reset").addEventListener("click", () => {
+      ["clip-x", "clip-y", "clip-z"].forEach((id) => (document.getElementById(id).value = 100));
+      updateClipPlanes();
+    });
+
+    function loadGlb(url, { resetCamera = true, badge = "Loaded" } = {}) {
+      return new Promise((resolve, reject) => {
+        const savedPos = camera.position.clone();
+        const savedTarget = controls.target.clone();
+        const savedQuat = camera.quaternion.clone();
+
+        loader.load(
+          url,
+          (gltf) => {
+            if (activeModel) {
+              scene.remove(activeModel);
+              activeModel = null;
+            }
+            activeModel = gltf.scene;
+            applyClippingToObject(activeModel);
+            scene.add(activeModel);
+
+            modelBounds = new THREE.Box3().setFromObject(activeModel);
+            updateClipPlanes();
+
+            if (resetCamera) {
+              fitCameraToBox(modelBounds);
+            } else {
+              // Preserve camera state across progressive LOD swaps
+              camera.position.copy(savedPos);
+              camera.quaternion.copy(savedQuat);
+              controls.target.copy(savedTarget);
+              controls.update();
+            }
+
+            document.getElementById("hud-tris").textContent =
+              `Triangles: ${countTriangles(activeModel).toLocaleString()}`;
+            document.getElementById("lod-badge").textContent = badge;
+            resolve(activeModel);
+          },
+          undefined,
+          reject
+        );
+      });
+    }
+
+    // Progressive LOD swapper (no camera reset)
+    async function runProgressiveLod(urls) {
+      lodUrls = urls;
+      document.getElementById("lod-controls").style.display = "block";
+      const order = ["low", "medium", "high"].filter((k) => Boolean(urls[k]));
+      for (let i = 0; i < order.length; i++) {
+        const level = order[i];
+        document.querySelectorAll("#lod-controls button").forEach((b) =>
+          b.classList.toggle("active", b.dataset.lod === level)
+        );
+        await loadGlb(urls[level], {
+          resetCamera: i === 0,
+          badge: `LOD: ${level.toUpperCase()}`,
+        });
+      }
+    }
+
+    document.querySelectorAll("#lod-controls button").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const level = btn.dataset.lod;
+        if (!lodUrls[level]) return;
+        document.querySelectorAll("#lod-controls button").forEach((b) =>
+          b.classList.toggle("active", b.dataset.lod === level)
+        );
+        await loadGlb(lodUrls[level], { resetCamera: false, badge: `LOD: ${level.toUpperCase()}` });
+      });
+    });
+
+    // Outliner population from segments.json
+    async function populateOutliner(segmentsUrl, sceneRoot) {
+      const list = document.getElementById("outliner-list");
+      list.innerHTML = "";
+      segmentNodes.clear();
+      const data = await fetch(segmentsUrl).then((r) => r.json());
+
+      data.segments.forEach((seg) => {
+        const node = sceneRoot.getObjectByName(seg.id);
+        if (node) segmentNodes.set(seg.id, node);
+
+        const item = document.createElement("div");
+        item.className = "seg-item";
+        const rgb = seg.color ? seg.color.map((c) => Math.round(c * 255)) : [56, 189, 248];
+        const dims = seg.dimensions ? seg.dimensions.map((v) => v.toFixed(2)).join("×") : "—";
+        item.innerHTML = `
+          <input type="checkbox" checked />
+          <span class="swatch" style="background:rgb(${rgb.join(",")})"></span>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:12px;font-weight:600">${seg.id} <span style="color:var(--muted);font-weight:400">(${seg.type})</span></div>
+            <div style="font-size:10px;color:var(--muted)">${seg.point_count} pts • ${dims} m • Vol ${seg.volume}</div>
+          </div>
+        `;
+        const cb = item.querySelector("input");
+        cb.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (node) node.visible = cb.checked;
+        });
+        item.addEventListener("click", () => {
+          if (node) fitCameraToBox(new THREE.Box3().setFromObject(node));
+        });
+        list.appendChild(item);
+      });
+    }
+
+    // 3D Tape Measure
+    function clearMeasurements() {
+      measurePoints = [];
+      while (measureGroup.children.length) measureGroup.remove(measureGroup.children[0]);
+      document.getElementById("measure-output").textContent =
+        "Click two points on the mesh surface to measure distance.";
+      document.getElementById("measure-banner").style.display = "none";
+    }
+
+    document.getElementById("btn-measure-clear").addEventListener("click", clearMeasurements);
+    document.getElementById("btn-measure-toggle").addEventListener("click", (e) => {
+      measureEnabled = !measureEnabled;
+      e.target.textContent = measureEnabled ? "Disable Measure Mode" : "Enable Measure Mode";
+      e.target.classList.toggle("active", measureEnabled);
+      document.getElementById("hud-mode").textContent = measureEnabled ? "Measure" : "Orbit";
+    });
+
+    renderer.domElement.addEventListener("pointerdown", (ev) => {
+      if (!measureEnabled || !activeModel || ev.button !== 0) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObject(activeModel, true);
+      if (!hits.length) return;
+
+      const p = hits[0].point.clone();
+      if (measurePoints.length >= 2) clearMeasurements();
+      measurePoints.push(p);
+
+      const dot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.025, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      );
+      dot.position.copy(p);
+      measureGroup.add(dot);
+
+      if (measurePoints.length === 2) {
+        const lineGeo = new THREE.BufferGeometry().setFromPoints(measurePoints);
+        const line = new THREE.Line(
+          lineGeo,
+          new THREE.LineBasicMaterial({ color: 0x38bdf8 })
+        );
+        measureGroup.add(line);
+        const dist = measurePoints[0].distanceTo(measurePoints[1]);
+        const text = `Distance: ${dist.toFixed(4)} m (${(dist * 1000).toFixed(1)} mm)`;
+        document.getElementById("measure-output").textContent = text;
+        const banner = document.getElementById("measure-banner");
+        banner.textContent = text;
+        banner.style.display = "block";
+      }
+    });
+
+    // WebSocket telemetry helper with clean close/reconnect
+    function watchJob(jobId, prefix, onComplete) {
+      if (activeSocket) {
+        activeSocket.close();
+        activeSocket = null;
+      }
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      const ws = new WebSocket(`${proto}//${location.host}/api/ws/jobs/${jobId}`);
+      activeSocket = ws;
+
+      const stageEl = document.getElementById(`${prefix}-stage`);
+      const pctEl = document.getElementById(`${prefix}-pct`);
+      const barEl = document.getElementById(`${prefix}-bar`);
+      const ramEl = document.getElementById(`${prefix}-ram`);
+      const wsEl = document.getElementById(`${prefix}-ws`);
+
+      ws.onopen = () => { wsEl.textContent = "WS: live"; };
+      ws.onmessage = async (evt) => {
+        const msg = JSON.parse(evt.data);
+        stageEl.textContent = msg.stage || msg.status;
+        pctEl.textContent = `${msg.pct ?? 0}%`;
+        barEl.style.width = `${msg.pct ?? 0}%`;
+        if (msg.ram_mb != null) ramEl.textContent = `RAM: ${Number(msg.ram_mb).toFixed(1)} MB`;
+        if (msg.status === "completed") {
+          wsEl.textContent = "WS: done";
+          ws.close();
+          await onComplete(msg);
+        } else if (msg.status === "failed") {
+          wsEl.textContent = "WS: error";
+          stageEl.textContent = `Error: ${msg.error || "failed"}`;
+          ws.close();
+        }
+      };
+      ws.onclose = () => {
+        if (wsEl.textContent === "WS: live") wsEl.textContent = "WS: closed";
+      };
+      ws.onerror = () => { wsEl.textContent = "WS: error"; };
+    }
+
+    function renderDownloadLinks(containerId, wrapId, urls) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      Object.entries(urls || {}).forEach(([name, href]) => {
+        const a = document.createElement("a");
+        a.className = "dl";
+        a.href = href;
+        a.download = name;
+        a.textContent = name;
+        container.appendChild(a);
+      });
+      document.getElementById(wrapId).style.display = "block";
+    }
+
+    // Submit Convert
+    document.getElementById("btn-convert").addEventListener("click", async () => {
+      const fileInput = document.getElementById("conv-file");
+      if (!fileInput.files.length) return alert("Select a point cloud file first.");
+      const form = new FormData();
+      form.append("file", fileInput.files[0]);
+      form.append("algo", document.getElementById("conv-algo").value);
+      form.append("colormap", document.getElementById("conv-cmap").value);
+      form.append("depth", document.getElementById("conv-depth").value);
+      const voxel = document.getElementById("conv-voxel").value;
+      if (voxel) form.append("voxel_size", voxel);
+      form.append("streaming", document.getElementById("conv-streaming").checked);
+      form.append("segment", document.getElementById("conv-segment").checked);
+
+      const res = await fetch("/api/jobs/convert", { method: "POST", body: form });
+      const { job_id } = await res.json();
+      watchJob(job_id, "conv", async (job) => {
+        const urls = job.download_urls || {};
+        renderDownloadLinks("conv-dl-links", "conv-downloads", urls);
+        if (urls["segmented_scene.glb"] && urls["segments.json"]) {
+          const root = await loadGlb(urls["segmented_scene.glb"], {
+            resetCamera: true,
+            badge: "Segmented",
+          });
+          await populateOutliner(urls["segments.json"], root);
+        } else if (urls["lod_low.glb"] || urls["lod_high.glb"]) {
+          await runProgressiveLod({
+            low: urls["lod_low.glb"],
+            medium: urls["lod_medium.glb"],
+            high: urls["lod_high.glb"],
+          });
+        } else if (urls["mesh.glb"]) {
+          await loadGlb(urls["mesh.glb"], { resetCamera: true, badge: "Mesh" });
+        }
+      });
+    });
+
+    // Submit QA Compare
+    document.getElementById("btn-qa").addEventListener("click", async () => {
+      const refInput = document.getElementById("qa-ref");
+      const tgtInput = document.getElementById("qa-tgt");
+      if (!refInput.files.length || !tgtInput.files.length) {
+        return alert("Select both reference and target files.");
+      }
+      const form = new FormData();
+      form.append("reference", refInput.files[0]);
+      form.append("target", tgtInput.files[0]);
+      form.append("tolerance_mm", document.getElementById("qa-tol").value);
+
+      const res = await fetch("/api/jobs/compare", { method: "POST", body: form });
+      const { job_id } = await res.json();
+      watchJob(job_id, "qa", async (job) => {
+        const urls = job.download_urls || {};
+        renderDownloadLinks("qa-dl-links", "qa-downloads", urls);
+        if (urls["deviation_heatmap.glb"]) {
+          await loadGlb(urls["deviation_heatmap.glb"], { resetCamera: true, badge: "QA Heatmap" });
+        }
+        if (urls["qa_report.json"]) {
+          const qa = await fetch(urls["qa_report.json"]).then((r) => r.json());
+          document.getElementById("qa-kpis").style.display = "grid";
+          document.getElementById("kpi-rmse").textContent = qa.rmse_mm;
+          document.getElementById("kpi-max").textContent = qa.max_deviation_mm;
+          document.getElementById("kpi-pct").textContent = `${qa.pct_within_tolerance}%`;
+          document.getElementById("kpi-fit").textContent = qa.alignment_fitness;
+        }
+      });
+    });
+
+    // Resize + render loop
+    window.addEventListener("resize", () => {
+      camera.aspect = host.clientWidth / host.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(host.clientWidth, host.clientHeight);
+    });
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
