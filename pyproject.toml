@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=65.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "meshforge"
+version = "0.1.0"
+description = "Spatial Digital Twin & QA Inspection Engine for headless 3D point-cloud to mesh conversion"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "open3d>=0.18.0",
+    "pye57>=0.4.1",
+    "trimesh>=4.0.0",
+    "numpy>=1.24.0,<2.0.0",
+    "scipy>=1.11.0",
+    "matplotlib>=3.7.0",
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.27.0",
+    "python-multipart>=0.0.9",
+    "typer>=0.12.0",
+    "rich>=13.7.0",
+    "psutil>=5.9.0",
+    "pytest>=8.0.0",
+    "httpx>=0.27.0",
+]
+
+[project.scripts]
+meshforge = "meshforge.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
