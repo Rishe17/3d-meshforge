@@ -16,3 +16,4 @@ jobs/
 *.pcd
 *.e57
 !tests/fixtures/*.ply
+PROJECT_DEEP_DIVE.md
