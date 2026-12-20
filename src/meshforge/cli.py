@@ -33,16 +33,18 @@ def _rich_progress(stage: str, pct: float, ram_mb: float) -> None:
 @app.command("convert")
 def convert_cmd(
     input_file: Path = typer.Argument(..., exists=True, readable=True, help="Input .e57/.ply/.pcd file"),
-    algo: str = typer.Option("poisson", "--algo", help="Reconstruction algorithm: poisson or bpa"),
+    algo: str = typer.Option("imls", "--algo", help="Reconstruction algorithm: imls (default, sharp), bpa, or poisson"),
     voxel_size: Optional[float] = typer.Option(None, "--voxel-size", help="Explicit voxel size override"),
+    resolution: int = typer.Option(96, "--resolution", help="IMLS Marching Cubes grid resolution"),
+    no_surfels: bool = typer.Option(False, "--no-surfels", help="Skip exporting surfels.bin for EDL viewer"),
     streaming: bool = typer.Option(False, "--streaming", help="Enable out-of-core spatial tiling & LODs"),
     tile_size: float = typer.Option(2.0, "--tile-size", help="Spatial tile edge length for streaming mode"),
     segment: bool = typer.Option(False, "--segment", help="Run RANSAC + DBSCAN segmentation"),
-    depth: int = typer.Option(9, "--depth", help="Screened Poisson octree depth"),
+    depth: int = typer.Option(9, "--depth", help="Screened Poisson octree depth (legacy mode)"),
     colormap: str = typer.Option("viridis", "--colormap", help="Intensity fallback colormap (viridis/turbo)"),
     out: Path = typer.Option(Path("outputs/convert"), "--out", help="Output directory"),
 ) -> None:
-    """Convert a point cloud into clean 3D meshes, optional LODs, and segments."""
+    """Convert a point cloud into sharp IMLS meshes, lossless EDL surfels, LODs, and segments."""
     out_dir = Path(out)
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -65,6 +67,8 @@ def convert_cmd(
             algo=algo,
             voxel_size=voxel_size,
             depth=depth,
+            imls_resolution=resolution,
+            export_surfel_cloud=not no_surfels,
             colormap=colormap,
             progress_cb=_rich_progress,
         )

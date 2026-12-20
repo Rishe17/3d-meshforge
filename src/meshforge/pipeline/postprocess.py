@@ -123,18 +123,22 @@ def run_conversion_pipeline(
     input_path: Path | str,
     output_dir: Path | str,
     *,
-    algo: str = "poisson",
+    algo: str = "imls",
     voxel_size: Optional[float] = None,
     target_points: int = 2_000_000,
     depth: int = 9,
+    imls_resolution: int = 96,
     density_trim_quantile: float = 0.05,
     target_triangles: Optional[int] = None,
-    smooth_iterations: int = 5,
+    smooth_iterations: int = 3,
     colormap: str = "viridis",
+    export_surfel_cloud: bool = True,
     formats: tuple[str, ...] = ("glb", "obj", "stl"),
     progress_cb: Optional[ProgressCallback] = None,
 ) -> dict[str, Any]:
-    """Execute ingest -> preprocess -> reconstruct -> postprocess -> export + report.json."""
+    """Execute ingest -> preprocess -> surfels -> reconstruct -> postprocess -> export + report.json."""
+    from .surfels import export_surfels
+
     out_dir = Path(output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     timings: dict[str, float] = {}
@@ -154,10 +158,22 @@ def run_conversion_pipeline(
     timings["preprocess"] = prep_stats["duration_s"]
     peak_ram = max(peak_ram, prep_stats["peak_ram_mb"])
 
+    surfel_meta: Optional[dict[str, Any]] = None
+    if export_surfel_cloud:
+        surfel_meta = export_surfels(
+            clean_pcd,
+            out_dir,
+            stem="surfels",
+            progress_cb=progress_cb,
+        )
+        timings["surfels"] = surfel_meta["duration_s"]
+        peak_ram = max(peak_ram, surfel_meta["peak_ram_mb"])
+
     mesh, recon_stats = reconstruct_mesh(
         clean_pcd,
         algo=algo,
         depth=depth,
+        imls_resolution=imls_resolution,
         density_trim_quantile=density_trim_quantile,
         base_spacing=prep_stats["spacing"],
         progress_cb=progress_cb,
@@ -194,6 +210,14 @@ def run_conversion_pipeline(
         "preprocess": prep_stats,
         "reconstruct": recon_stats,
     }
+    if surfel_meta is not None:
+        report["surfels"] = {
+            "count": surfel_meta["count"],
+            "file": surfel_meta["file"],
+            "median_radius": surfel_meta["median_radius"],
+        }
+        report["outputs"]["surfels_bin"] = surfel_meta["bin_path"]
+        report["outputs"]["surfels_meta"] = surfel_meta["meta_path"]
     report_path = write_report(report, out_dir / "report.json")
     report["report_path"] = str(report_path)
     return report

@@ -102,14 +102,24 @@ def reconstruct_poisson(
 def reconstruct_mesh(
     pcd: o3d.geometry.PointCloud,
     *,
-    algo: str = "poisson",
+    algo: str = "imls",
     depth: int = 9,
     density_trim_quantile: float = 0.05,
     base_spacing: Optional[float] = None,
+    imls_resolution: int = 96,
     progress_cb: Optional[ProgressCallback] = None,
 ) -> tuple[o3d.geometry.TriangleMesh, dict[str, Any]]:
-    """Dispatch surface reconstruction to Multi-Radius BPA or Screened Poisson."""
+    """Dispatch surface reconstruction to edge-aware IMLS Marching Cubes (default), BPA, or Poisson."""
     normalized = algo.lower().strip()
+    if normalized in {"imls", "rimls"}:
+        from .imls import reconstruct_imls
+
+        return reconstruct_imls(
+            pcd,
+            resolution=imls_resolution,
+            base_spacing=base_spacing,
+            progress_cb=progress_cb,
+        )
     if normalized == "bpa":
         return reconstruct_bpa(pcd, base_spacing=base_spacing, progress_cb=progress_cb)
     if normalized == "poisson":
@@ -119,4 +129,6 @@ def reconstruct_mesh(
             density_trim_quantile=density_trim_quantile,
             progress_cb=progress_cb,
         )
-    raise ValueError(f"Unsupported reconstruction algorithm '{algo}'. Choose 'bpa' or 'poisson'.")
+    raise ValueError(
+        f"Unsupported reconstruction algorithm '{algo}'. Choose 'imls', 'bpa', or 'poisson'."
+    )

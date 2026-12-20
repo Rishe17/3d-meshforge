@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3d-meshforge — Spatial Digital Twin &amp; QA Engine</title>
+  <title>3d-meshforge — EDL Surfels &amp; IMLS Digital Twin Studio</title>
   <script type="importmap">
     {
       "imports": {
@@ -14,35 +14,41 @@
   </script>
   <style>
     :root {
-      --bg: #0d1117;
-      --panel: #161b22;
-      --border: #30363d;
-      --text: #e6edf3;
-      --muted: #8b949e;
+      --bg: #080c12;
+      --bg-elev: #0f1520;
+      --panel: rgba(15, 21, 32, 0.94);
+      --card: rgba(22, 30, 46, 0.72);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hi: rgba(56, 189, 248, 0.45);
+      --text: #edf2f7;
+      --muted: #8a9ab0;
       --accent: #38bdf8;
+      --accent-2: #6366f1;
       --accent-dim: rgba(56, 189, 248, 0.14);
-      --ok: #26d14d;
-      --warn: #f5c71f;
-      --err: #e6332e;
+      --ok: #22c55e;
+      --warn: #eab308;
+      --err: #ef4444;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       height: 100vh;
       display: flex;
       overflow: hidden;
     }
+    /* Sidebar */
     aside {
-      width: 340px;
-      min-width: 300px;
+      width: 356px;
+      min-width: 320px;
       background: var(--panel);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      z-index: 10;
+      z-index: 20;
+      backdrop-filter: blur(12px);
     }
     header {
       padding: 14px 16px;
@@ -50,249 +56,282 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      background: linear-gradient(135deg, rgba(56,189,248,0.08), rgba(99,102,241,0.06));
     }
-    header h1 {
-      margin: 0;
-      font-size: 15px;
-      letter-spacing: 0.3px;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
     }
+    .brand h1 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand small { display: block; font-size: 10px; color: var(--muted); font-weight: 500; }
     .badge {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--accent-dim);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 10px; font-weight: 700; letter-spacing: 0.3px;
+      padding: 3px 8px; border-radius: 999px;
+      background: var(--accent-dim); color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      text-transform: uppercase;
     }
     nav.tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      display: grid; grid-template-columns: repeat(4, 1fr);
       border-bottom: 1px solid var(--border);
+      background: rgba(8, 12, 18, 0.45);
     }
     nav.tabs button {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 10px 4px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
+      background: transparent; border: none; color: var(--muted);
+      padding: 11px 4px; font-size: 11px; font-weight: 600;
+      cursor: pointer; border-bottom: 2px solid transparent;
+      transition: all 0.15s ease;
     }
+    nav.tabs button:hover { color: var(--text); }
     nav.tabs button.active {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
+      color: var(--accent); border-bottom-color: var(--accent);
       background: rgba(56, 189, 248, 0.06);
     }
     .tab-panel {
-      display: none;
-      padding: 14px 16px;
-      overflow-y: auto;
-      flex: 1;
-      gap: 12px;
-      flex-direction: column;
+      display: none; padding: 14px 16px; overflow-y: auto;
+      flex: 1; gap: 12px; flex-direction: column;
     }
     .tab-panel.active { display: flex; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 12px; font-size: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .card-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.5px; color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center;
+    }
     label {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 12px;
-      color: var(--muted);
+      display: flex; flex-direction: column; gap: 4px;
+      font-size: 11px; color: var(--muted); font-weight: 500;
     }
-    label.inline {
-      flex-direction: row;
-      align-items: center;
-      gap: 8px;
-      color: var(--text);
-    }
+    label .val-row { display: flex; justify-content: space-between; color: var(--text); font-size: 11px; }
+    label.inline { flex-direction: row; align-items: center; gap: 8px; color: var(--text); cursor: pointer; }
     input[type="file"], input[type="number"], select {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 7px 9px;
-      border-radius: 6px;
-      font-size: 12px;
+      width: 100%; background: rgba(8, 12, 18, 0.78);
+      border: 1px solid var(--border); color: var(--text);
+      padding: 7px 9px; border-radius: 7px; font-size: 12px;
+      outline: none; transition: border-color 0.15s;
     }
-    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    input[type="file"]:focus, input[type="number"]:focus, select:focus { border-color: var(--accent); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); height: 4px; cursor: pointer; }
     button.primary {
-      background: var(--accent);
-      color: #04121b;
-      border: none;
-      border-radius: 6px;
-      padding: 9px 12px;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), #0ea5e9);
+      color: #03121b; border: none; border-radius: 8px;
+      padding: 10px 12px; font-weight: 700; font-size: 12px;
+      cursor: pointer; transition: transform 0.1s, filter 0.15s;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.22);
+    }
+    button.primary:hover { filter: brightness(1.08); }
+    button.primary:active { transform: scale(0.99); }
+    button.demo-cta {
+      background: linear-gradient(135deg, rgba(99,102,241,0.22), rgba(56,189,248,0.20));
+      color: var(--text); border: 1px solid var(--border-hi);
+      border-radius: 8px; padding: 9px 12px; font-weight: 600;
+      font-size: 12px; cursor: pointer; transition: all 0.15s;
+    }
+    button.demo-cta:hover {
+      background: linear-gradient(135deg, rgba(99,102,241,0.34), rgba(56,189,248,0.32));
     }
     button.secondary {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 12px;
-      cursor: pointer;
+      background: rgba(8, 12, 18, 0.6); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 6px 10px; font-size: 11px; font-weight: 600; cursor: pointer;
     }
+    button.secondary:hover { border-color: var(--border-hi); }
     button.secondary.active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: var(--accent-dim);
+      border-color: var(--accent); color: var(--accent); background: var(--accent-dim);
     }
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .progress-wrap {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px;
-      font-size: 12px;
-    }
     .bar {
-      height: 7px;
-      background: #21262d;
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 6px 0;
+      height: 6px; background: rgba(148, 163, 184, 0.14);
+      border-radius: 999px; overflow: hidden;
     }
     .bar > div {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
       transition: width 0.2s ease;
     }
     .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
-    .card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px;
-      font-size: 12px;
+    .sparkline {
+      height: 28px; width: 100%; background: rgba(8,12,18,0.55);
+      border: 1px solid var(--border); border-radius: 6px;
     }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .kpi {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px;
+      background: rgba(8,12,18,0.65); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 10px;
     }
-    .kpi .val { font-size: 16px; font-weight: 700; color: var(--text); }
-    .kpi .lbl { font-size: 11px; color: var(--muted); }
+    .kpi .val { font-size: 17px; font-weight: 700; color: var(--text); }
+    .kpi .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
     .seg-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 8px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--bg);
-      cursor: pointer;
+      display: flex; align-items: center; gap: 8px; padding: 8px 9px;
+      border: 1px solid var(--border); border-radius: 8px;
+      background: rgba(8,12,18,0.62); cursor: pointer; transition: border-color 0.15s;
     }
     .seg-item:hover { border-color: var(--accent); }
-    .swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+    .swatch { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
     .legend { display: flex; gap: 10px; font-size: 11px; color: var(--muted); }
     .legend span { display: inline-flex; align-items: center; gap: 4px; }
-    main { flex: 1; position: relative; }
-    #canvas-host { width: 100%; height: 100%; }
-    #hud {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      display: flex;
-      gap: 8px;
-      pointer-events: none;
-    }
-    .hud-pill {
-      background: rgba(22, 27, 34, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 12px;
-      color: var(--text);
-      backdrop-filter: blur(6px);
-    }
-    #measure-banner {
-      position: absolute;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(22, 27, 34, 0.92);
-      border: 1px solid var(--accent);
-      color: var(--text);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      display: none;
-    }
     a.dl {
-      text-decoration: none;
-      color: var(--accent);
-      font-size: 11px;
-      padding: 4px 8px;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      background: var(--panel);
+      text-decoration: none; color: var(--accent); font-size: 11px; font-weight: 600;
+      padding: 4px 8px; border: 1px solid var(--border); border-radius: 5px;
+      background: rgba(8,12,18,0.7);
     }
     a.dl:hover { border-color: var(--accent); }
+
+    /* Main Viewport */
+    main {
+      flex: 1; position: relative;
+      background: radial-gradient(ellipse at 50% 35%, #162236 0%, #0b111b 55%, #070a0f 100%);
+      overflow: hidden;
+    }
+    #canvas-host { width: 100%; height: 100%; }
+
+    /* Top Telemetry Strip */
+    #top-strip {
+      position: absolute; top: 14px; left: 14px; right: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none; z-index: 12;
+    }
+    .pill-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hud-pill {
+      background: rgba(11, 17, 27, 0.78); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 600;
+      color: var(--text); backdrop-filter: blur(10px);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .dot-live {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+    }
+
+    /* Bottom Floating Studio Dock */
+    #dock {
+      position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: rgba(11, 17, 27, 0.84); border: 1px solid var(--border);
+      border-radius: 12px; padding: 6px; display: flex; gap: 6px; align-items: center;
+      backdrop-filter: blur(14px); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      z-index: 12;
+    }
+    .dock-sep { width: 1px; height: 22px; background: var(--border); margin: 0 2px; }
+    #dock button {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      border-radius: 7px; padding: 6px 10px; font-size: 11px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s;
+    }
+    #dock button:hover { color: var(--text); background: rgba(148,163,184,0.1); }
+    #dock button.active {
+      color: #03121b; background: var(--accent); border-color: var(--accent);
+    }
+
+    /* Mini Axes Gizmo */
+    #gizmo {
+      position: absolute; right: 16px; bottom: 16px; width: 64px; height: 64px;
+      border-radius: 10px; background: rgba(11, 17, 27, 0.72);
+      border: 1px solid var(--border); backdrop-filter: blur(8px);
+      pointer-events: none; z-index: 12;
+    }
+
+    /* Measure & Drop Overlays */
+    #measure-banner {
+      position: absolute; bottom: 68px; left: 50%; transform: translateX(-50%);
+      background: rgba(11, 17, 27, 0.92); border: 1px solid var(--accent);
+      color: var(--text); padding: 7px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; display: none; z-index: 13;
+    }
+    #drop-overlay {
+      position: absolute; inset: 14px; border: 2px dashed var(--accent);
+      border-radius: 16px; background: rgba(8, 12, 18, 0.80);
+      display: none; place-items: center; z-index: 30;
+      font-size: 18px; font-weight: 700; color: var(--accent);
+      backdrop-filter: blur(6px);
+    }
+    #drop-overlay.show { display: grid; }
   </style>
 </head>
 <body>
   <aside>
     <header>
-      <h1>3d-meshforge</h1>
-      <span class="badge" id="lod-badge">Ready</span>
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#03121b" stroke-width="2.4">
+            <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><path d="M3 7l9 5 9-5M12 12v10"/>
+          </svg>
+        </div>
+        <div>
+          <h1>3d-meshforge</h1>
+          <small>EDL Surfels &amp; Edge-Aware IMLS</small>
+        </div>
+      </div>
+      <span class="badge" id="lod-badge">Demo EDL</span>
     </header>
 
     <nav class="tabs">
       <button class="active" data-tab="convert">Convert</button>
       <button data-tab="outliner">Outliner</button>
-      <button data-tab="tools">Tools</button>
-      <button data-tab="qa">QA Compare</button>
+      <button data-tab="tools">Shading</button>
+      <button data-tab="qa">QA</button>
     </nav>
 
     <!-- CONVERT TAB -->
     <section class="tab-panel active" id="tab-convert">
-      <label>Point Cloud (.e57 / .ply / .pcd)
-        <input type="file" id="conv-file" accept=".e57,.ply,.pcd" />
-      </label>
-      <div class="row">
-        <label style="flex:1">Algorithm
-          <select id="conv-algo">
-            <option value="poisson">Screened Poisson</option>
-            <option value="bpa">Multi-Radius BPA</option>
-          </select>
-        </label>
-        <label style="flex:1">Colormap
-          <select id="conv-cmap">
-            <option value="viridis">viridis</option>
-            <option value="turbo">turbo</option>
-          </select>
-        </label>
-      </div>
-      <div class="row">
-        <label style="flex:1">Voxel Size (optional)
-          <input type="number" id="conv-voxel" step="0.005" min="0.001" placeholder="auto" />
-        </label>
-        <label style="flex:1">Poisson Depth
-          <input type="number" id="conv-depth" min="5" max="11" value="8" />
-        </label>
-      </div>
-      <label class="inline"><input type="checkbox" id="conv-streaming" /> Streaming Tiling &amp; LODs</label>
-      <label class="inline"><input type="checkbox" id="conv-segment" /> RANSAC + DBSCAN Segment</label>
-      <button class="primary" id="btn-convert">Run Conversion</button>
+      <button class="demo-cta" id="btn-demo">
+        ⚡ Run Live Industrial Demo (IMLS + EDL Surfels)
+      </button>
 
-      <div class="progress-wrap">
-        <div class="meta"><span id="conv-stage">Idle</span><span id="conv-pct">0%</span></div>
+      <div class="card">
+        <div class="card-title"><span>Point Cloud Input</span><span>.e57 / .ply / .pcd</span></div>
+        <input type="file" id="conv-file" accept=".e57,.ply,.pcd" />
+        <div class="row">
+          <label style="flex:1.25">Engine
+            <select id="conv-algo">
+              <option value="imls" selected>IMLS Marching Cubes (Sharp)</option>
+              <option value="bpa">Multi-Radius BPA (Legacy)</option>
+              <option value="poisson">Screened Poisson (Legacy)</option>
+            </select>
+          </label>
+          <label style="flex:0.75">Colormap
+            <select id="conv-cmap">
+              <option value="viridis">viridis</option>
+              <option value="turbo">turbo</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          <div class="val-row"><span>IMLS Grid Resolution</span><span id="imls-res-val">96</span></div>
+          <input type="range" id="conv-res" min="48" max="160" step="8" value="96" />
+        </label>
+        <div class="row">
+          <label style="flex:1">Voxel Size (optional)
+            <input type="number" id="conv-voxel" step="0.005" min="0.001" placeholder="auto" />
+          </label>
+          <label style="flex:1">Depth (Poisson)
+            <input type="number" id="conv-depth" min="5" max="11" value="8" />
+          </label>
+        </div>
+        <label class="inline"><input type="checkbox" id="conv-surfels" checked /> Export Lossless EDL Surfels</label>
+        <label class="inline"><input type="checkbox" id="conv-segment" checked /> RANSAC + DBSCAN Segment</label>
+        <label class="inline"><input type="checkbox" id="conv-streaming" /> Out-of-Core Tiling &amp; LODs</label>
+        <button class="primary" id="btn-convert">Convert Point Cloud</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Live Telemetry</span><span id="conv-ws">WS: idle</span></div>
+        <div class="meta"><span id="conv-stage">Ready (Demo preview active)</span><span id="conv-pct">0%</span></div>
         <div class="bar"><div id="conv-bar"></div></div>
-        <div class="meta"><span id="conv-ram">RAM: —</span><span id="conv-ws">WS: closed</span></div>
+        <div class="meta"><span id="conv-ram">RAM: —</span><span id="conv-time">Peak: —</span></div>
+        <svg class="sparkline" id="ram-spark" viewBox="0 0 240 28" preserveAspectRatio="none">
+          <polyline fill="none" stroke="#38bdf8" stroke-width="1.6" points="" />
+        </svg>
       </div>
 
       <div class="card" id="lod-controls" style="display:none">
-        <div style="margin-bottom:6px;font-weight:600">Progressive LOD</div>
+        <div class="card-title"><span>Progressive LOD</span><span>No Camera Reset</span></div>
         <div class="row">
           <button class="secondary" data-lod="low">Low</button>
           <button class="secondary" data-lod="medium">Medium</button>
@@ -301,64 +340,88 @@
       </div>
 
       <div class="card" id="conv-downloads" style="display:none">
-        <div style="margin-bottom:6px;font-weight:600">Downloads</div>
+        <div class="card-title"><span>Exports</span></div>
         <div class="row" id="conv-dl-links"></div>
       </div>
     </section>
 
     <!-- OUTLINER TAB -->
     <section class="tab-panel" id="tab-outliner">
-      <div class="muted" style="font-size:12px">Run conversion with Segmentation enabled to populate scene nodes from <code>segments.json</code>.</div>
-      <div id="outliner-list" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div class="card">
+        <div class="card-title"><span>Scene Outliner</span><span id="outliner-count">0 nodes</span></div>
+        <div style="font-size:11px;color:var(--muted)">
+          Extracted <code>plane_*</code> and <code>object_*</code> nodes from <code>segments.json</code>. Click any item to focus the camera.
+        </div>
+        <div id="outliner-list" style="display:flex;flex-direction:column;gap:6px"></div>
+      </div>
     </section>
 
-    <!-- TOOLS TAB -->
+    <!-- SHADING & TOOLS TAB -->
     <section class="tab-panel" id="tab-tools">
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <strong>Cross-Section Clipping</strong>
+        <div class="card-title"><span>EDL Oriented Surfels</span><span>GPU GLSL</span></div>
+        <label>
+          <div class="val-row"><span>Splat Scale</span><span id="splat-val">1.35×</span></div>
+          <input type="range" id="edl-splat" min="0.4" max="3.0" step="0.05" value="1.35" />
+        </label>
+        <label>
+          <div class="val-row"><span>EDL Strength (Crease Pop)</span><span id="edl-val">1.40</span></div>
+          <input type="range" id="edl-strength" min="0" max="3.5" step="0.05" value="1.40" />
+        </label>
+        <label>
+          <div class="val-row"><span>Normal Micro-Shading</span><span id="shade-val">0.65</span></div>
+          <input type="range" id="edl-shade" min="0" max="1" step="0.05" value="0.65" />
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Cross-Section Clipping</span>
           <button class="secondary" id="btn-clip-reset">Reset</button>
         </div>
-        <label>X Plane <span id="clip-x-val">100%</span>
+        <label><div class="val-row"><span>X Plane</span><span id="clip-x-val">100%</span></div>
           <input type="range" id="clip-x" min="0" max="100" value="100" />
         </label>
-        <label>Y Plane <span id="clip-y-val">100%</span>
+        <label><div class="val-row"><span>Y Plane</span><span id="clip-y-val">100%</span></div>
           <input type="range" id="clip-y" min="0" max="100" value="100" />
         </label>
-        <label>Z Plane <span id="clip-z-val">100%</span>
+        <label><div class="val-row"><span>Z Plane</span><span id="clip-z-val">100%</span></div>
           <input type="range" id="clip-z" min="0" max="100" value="100" />
         </label>
       </div>
 
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <strong>3D Tape Measure</strong>
+        <div class="card-title">
+          <span>3D Tape Measure</span>
           <button class="secondary" id="btn-measure-clear">Clear</button>
         </div>
-        <button class="secondary" id="btn-measure-toggle" style="width:100%">Enable Measure Mode</button>
-        <div id="measure-output" style="margin-top:8px;color:var(--muted);font-size:12px">
-          Click two points on the mesh surface to measure distance.
+        <button class="secondary" id="btn-measure-toggle">Enable Measure Mode</button>
+        <div id="measure-output" style="color:var(--muted);font-size:11px">
+          Click two points on any mesh or surfel surface to measure distance.
         </div>
       </div>
     </section>
 
     <!-- QA COMPARE TAB -->
     <section class="tab-panel" id="tab-qa">
-      <label>Reference Scan / Mesh
-        <input type="file" id="qa-ref" accept=".e57,.ply,.pcd,.glb,.obj,.stl" />
-      </label>
-      <label>Target Scan / Mesh
-        <input type="file" id="qa-tgt" accept=".e57,.ply,.pcd,.glb,.obj,.stl" />
-      </label>
-      <label>Tolerance (mm)
-        <input type="number" id="qa-tol" min="0.5" step="0.5" value="10" />
-      </label>
-      <button class="primary" id="btn-qa">Run QA Inspection</button>
+      <div class="card">
+        <div class="card-title"><span>Deviation Inspection</span><span>FPFH + ICP</span></div>
+        <label>Reference Scan / Mesh
+          <input type="file" id="qa-ref" accept=".e57,.ply,.pcd,.glb,.obj,.stl" />
+        </label>
+        <label>Target Scan / Mesh
+          <input type="file" id="qa-tgt" accept=".e57,.ply,.pcd,.glb,.obj,.stl" />
+        </label>
+        <label>Tolerance (mm)
+          <input type="number" id="qa-tol" min="0.5" step="0.5" value="10" />
+        </label>
+        <button class="primary" id="btn-qa">Run QA Inspection</button>
+      </div>
 
-      <div class="progress-wrap">
+      <div class="card">
         <div class="meta"><span id="qa-stage">Idle</span><span id="qa-pct">0%</span></div>
         <div class="bar"><div id="qa-bar"></div></div>
-        <div class="meta"><span id="qa-ram">RAM: —</span><span id="qa-ws">WS: closed</span></div>
+        <div class="meta"><span id="qa-ram">RAM: —</span><span id="qa-ws">WS: idle</span></div>
       </div>
 
       <div class="legend">
@@ -379,13 +442,47 @@
     </section>
   </aside>
 
-  <main>
+  <main id="viewport">
     <div id="canvas-host"></div>
-    <div id="hud">
-      <div class="hud-pill" id="hud-tris">Triangles: 0</div>
-      <div class="hud-pill" id="hud-mode">Orbit</div>
+
+    <div id="top-strip">
+      <div class="pill-group">
+        <div class="hud-pill"><span class="dot-live"></span><span id="hud-scene">Industrial Showcase (Procedural Surfels)</span></div>
+        <div class="hud-pill" id="hud-dims">Bounds: —</div>
+      </div>
+      <div class="pill-group">
+        <div class="hud-pill" id="hud-count">Surfels: 0</div>
+        <div class="hud-pill" id="hud-fps">60 FPS</div>
+      </div>
     </div>
+
     <div id="measure-banner"></div>
+
+    <div id="dock">
+      <button class="active" data-mode="surfel">Surfel EDL</button>
+      <button data-mode="mesh">IMLS Mesh</button>
+      <button data-mode="wire">Wireframe</button>
+      <button data-mode="overlay">Overlay</button>
+      <span class="dock-sep"></span>
+      <button data-cam="iso">Iso</button>
+      <button data-cam="top">Top</button>
+      <button data-cam="front">Front</button>
+      <button data-cam="side">Side</button>
+      <span class="dock-sep"></span>
+      <button id="dock-measure">Measure</button>
+      <button id="dock-grid" class="active">Grid</button>
+    </div>
+
+    <svg id="gizmo" viewBox="-32 -32 64 64">
+      <line id="gz-x" x1="0" y1="0" x2="20" y2="0" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round" />
+      <line id="gz-y" x1="0" y1="0" x2="0" y2="-20" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" />
+      <line id="gz-z" x1="0" y1="0" x2="-12" y2="12" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" />
+      <text id="gt-x" x="22" y="3" fill="#ef4444" font-size="8" font-weight="700">X</text>
+      <text id="gt-y" x="-3" y="-22" fill="#22c55e" font-size="8" font-weight="700">Y</text>
+      <text id="gt-z" x="-20" y="18" fill="#38bdf8" font-size="8" font-weight="700">Z</text>
+    </svg>
+
+    <div id="drop-overlay">Drop .e57 / .ply / .pcd to Convert</div>
   </main>
 
   <script type="module">
@@ -393,7 +490,7 @@
     import { OrbitControls } from "three/addons/controls/OrbitControls.js";
     import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-    // Tabs
+    // ---------------- UI Tabs ----------------
     document.querySelectorAll("nav.tabs button").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.remove("active"));
@@ -403,70 +500,263 @@
       });
     });
 
-    // Three.js scene
+    const resSlider = document.getElementById("conv-res");
+    resSlider.addEventListener("input", () => {
+      document.getElementById("imls-res-val").textContent = resSlider.value;
+    });
+
+    // ---------------- Three.js Core ----------------
     const host = document.getElementById("canvas-host");
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b0f14);
 
-    const camera = new THREE.PerspectiveCamera(50, host.clientWidth / host.clientHeight, 0.01, 500);
-    camera.position.set(3.2, 2.6, 3.2);
+    const camera = new THREE.PerspectiveCamera(46, host.clientWidth / host.clientHeight, 0.02, 400);
+    camera.position.set(3.4, 2.5, 3.6);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(host.clientWidth, host.clientHeight);
     renderer.localClippingEnabled = true;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
     host.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.target.set(0, 0.25, 0);
+    controls.dampingFactor = 0.06;
+    controls.target.set(0, 0.45, 0);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
-    dirLight.position.set(5, 8, 6);
-    scene.add(dirLight);
-    const fillLight = new THREE.DirectionalLight(0x88bbff, 0.4);
-    fillLight.position.set(-5, -3, -4);
-    scene.add(fillLight);
+    // Studio lighting
+    scene.add(new THREE.HemisphereLight(0xdceaff, 0x1a2232, 0.85));
+    const keyLight = new THREE.DirectionalLight(0xfff5ea, 1.35);
+    keyLight.position.set(6, 9, 5);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0x7cc4ff, 0.55);
+    rimLight.position.set(-6, 4, -5);
+    scene.add(rimLight);
 
-    const grid = new THREE.GridHelper(10, 20, 0x30363d, 0x1c2128);
-    scene.add(grid);
+    // Dual-scale ground grid
+    const gridGroup = new THREE.Group();
+    const majorGrid = new THREE.GridHelper(10, 10, 0x334155, 0x1e293b);
+    const minorGrid = new THREE.GridHelper(10, 50, 0x1e293b, 0x131b26);
+    minorGrid.position.y = -0.002;
+    gridGroup.add(majorGrid, minorGrid);
+    scene.add(gridGroup);
 
-    // Clipping planes (shared across all loaded materials)
+    // Shared Z-up (Open3D) -> Y-up (Three.js) world pivot
+    const worldGroup = new THREE.Group();
+    worldGroup.rotation.x = -Math.PI / 2;
+    scene.add(worldGroup);
+
+    // Shared clipping planes (world space Y-up)
     const clipPlanes = [
       new THREE.Plane(new THREE.Vector3(-1, 0, 0), 100),
       new THREE.Plane(new THREE.Vector3(0, -1, 0), 100),
       new THREE.Plane(new THREE.Vector3(0, 0, -1), 100),
     ];
+    const clipMaxUniform = new THREE.Vector3(100, 100, 100);
 
+    // ---------------- 2-Pass Eye-Dome Lighting (EDL) Render Target ----------------
+    let rtWidth = Math.max(1, Math.floor(host.clientWidth * renderer.getPixelRatio()));
+    let rtHeight = Math.max(1, Math.floor(host.clientHeight * renderer.getPixelRatio()));
+    const depthTex = new THREE.DepthTexture(rtWidth, rtHeight);
+    depthTex.type = THREE.UnsignedIntType;
+    const renderTarget = new THREE.WebGLRenderTarget(rtWidth, rtHeight, {
+      minFilter: THREE.NearestFilter,
+      magFilter: THREE.NearestFilter,
+      depthTexture: depthTex,
+      depthBuffer: true,
+    });
+
+    const edlScene = new THREE.Scene();
+    const edlCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const edlMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      uniforms: {
+        tColor: { value: renderTarget.texture },
+        tDepth: { value: depthTex },
+        uResolution: { value: new THREE.Vector2(rtWidth, rtHeight) },
+        uNear: { value: camera.near },
+        uFar: { value: camera.far },
+        uEdlStrength: { value: 1.4 },
+      },
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position.xy, 0.0, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform sampler2D tColor;
+        uniform sampler2D tDepth;
+        uniform vec2 uResolution;
+        uniform float uNear;
+        uniform float uFar;
+        uniform float uEdlStrength;
+        varying vec2 vUv;
+
+        float linearizeDepth(float d) {
+          float z_n = 2.0 * d - 1.0;
+          return (2.0 * uNear * uFar) / max(uFar + uNear - z_n * (uFar - uNear), 0.0001);
+        }
+
+        void main() {
+          vec4 base = texture2D(tColor, vUv);
+          float dRaw = texture2D(tDepth, vUv).x;
+          if (base.a < 0.01 && dRaw >= 0.9999) discard;
+
+          float dCenter = linearizeDepth(dRaw);
+          float logC = log2(max(dCenter, 0.001));
+          vec2 texel = 1.6 / uResolution;
+
+          float response = 0.0;
+          vec2 dirs[8];
+          dirs[0] = vec2( 1.0,  0.0); dirs[1] = vec2(-1.0,  0.0);
+          dirs[2] = vec2( 0.0,  1.0); dirs[3] = vec2( 0.0, -1.0);
+          dirs[4] = vec2( 0.7,  0.7); dirs[5] = vec2(-0.7,  0.7);
+          dirs[6] = vec2( 0.7, -0.7); dirs[7] = vec2(-0.7, -0.7);
+
+          for (int i = 0; i < 8; i++) {
+            float dn = texture2D(tDepth, vUv + dirs[i] * texel).x;
+            if (dn < 0.9999) {
+              float logN = log2(max(linearizeDepth(dn), 0.001));
+              response += max(0.0, logC - logN);
+            }
+          }
+          response /= 8.0;
+          float shade = exp(-response * uEdlStrength * 14.0);
+          shade = clamp(shade, 0.28, 1.0);
+          gl_FragColor = vec4(base.rgb * shade, base.a);
+        }
+      `,
+    });
+    edlScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), edlMat));
+
+    // ---------------- Oriented Surfel GLSL Material ----------------
+    const surfelUniforms = {
+      uScale: { value: host.clientHeight * renderer.getPixelRatio() * 0.5 },
+      uSplatScale: { value: 1.35 },
+      uNormalShade: { value: 0.65 },
+      uLightDir: { value: new THREE.Vector3(0.55, 0.78, 0.45).normalize() },
+      uClipMax: { value: clipMaxUniform },
+    };
+
+    const surfelMaterial = new THREE.ShaderMaterial({
+      uniforms: surfelUniforms,
+      vertexShader: /* glsl */ `
+        attribute vec3 aNormal;
+        attribute float aRadius;
+        varying vec3 vColor;
+        varying vec3 vNormal;
+        varying vec3 vWorldPos;
+        uniform float uScale;
+        uniform float uSplatScale;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          vec4 mvPos = viewMatrix * wp;
+          vColor = color;
+          vNormal = normalize(mat3(modelMatrix) * aNormal);
+          float dist = max(-mvPos.z, 0.15);
+          gl_PointSize = clamp((aRadius * 2.1 * uSplatScale * uScale) / dist, 1.5, 28.0);
+          gl_Position = projectionMatrix * mvPos;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying vec3 vColor;
+        varying vec3 vNormal;
+        varying vec3 vWorldPos;
+        uniform float uNormalShade;
+        uniform vec3 uLightDir;
+        uniform vec3 uClipMax;
+        void main() {
+          if (vWorldPos.x > uClipMax.x || vWorldPos.y > uClipMax.y || vWorldPos.z > uClipMax.z) discard;
+          vec2 c = gl_PointCoord * 2.0 - 1.0;
+          float r2 = dot(c, c);
+          if (r2 > 1.0) discard;
+
+          // Studio two-sided Blinn-Phong micro-shading
+          vec3 n = normalize(vNormal);
+          if (!gl_FrontFacing) n = -n;
+          float ndl = abs(dot(n, uLightDir));
+          float hemi = 0.5 + 0.5 * n.y;
+          float rim = pow(1.0 - sqrt(max(1.0 - r2, 0.0)), 2.2) * 0.12;
+          float lit = mix(1.0, 0.42 + 0.58 * ndl + 0.16 * hemi, uNormalShade);
+          vec3 col = vColor * lit + vec3(0.18, 0.25, 0.34) * rim * uNormalShade;
+          // Crisp disk bevel darkening
+          col *= mix(1.0, 0.88, smoothstep(0.65, 1.0, r2));
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+      vertexColors: true,
+    });
+
+    // ---------------- State ----------------
     const loader = new GLTFLoader();
     const raycaster = new THREE.Raycaster();
+    raycaster.params.Points.threshold = 0.08;
     const pointer = new THREE.Vector2();
 
-    let activeModel = null;
-    let modelBounds = new THREE.Box3(new THREE.Vector3(-2, -2, -2), new THREE.Vector3(2, 2, 2));
+    let activeMesh = null;
+    let activeSurfels = null;
+    let viewMode = "surfel"; // surfel | mesh | wire | overlay
+    let modelBounds = new THREE.Box3(new THREE.Vector3(-2, 0, -2), new THREE.Vector3(2, 1.5, 2));
     let lodUrls = {};
-    let segmentNodes = new Map();
     let activeSocket = null;
-
-    // Tape measure state
+    let ramHistory = [];
     let measureEnabled = false;
     let measurePoints = [];
     const measureGroup = new THREE.Group();
     scene.add(measureGroup);
 
-    function applyClippingToObject(obj) {
-      obj.traverse((child) => {
-        if (child.isMesh && child.material) {
-          const mats = Array.isArray(child.material) ? child.material : [child.material];
-          mats.forEach((m) => {
-            m.clippingPlanes = clipPlanes;
-            m.clipShadows = true;
-            m.side = THREE.DoubleSide;
-            m.needsUpdate = true;
-          });
-        }
+    function setModelBoundsFromActive() {
+      const box = new THREE.Box3();
+      if (activeSurfels && activeSurfels.visible) box.expandByObject(activeSurfels);
+      if (activeMesh && activeMesh.visible) box.expandByObject(activeMesh);
+      if (box.isEmpty()) {
+        if (activeSurfels) box.expandByObject(activeSurfels);
+        if (activeMesh) box.expandByObject(activeMesh);
+      }
+      if (!box.isEmpty()) {
+        modelBounds = box;
+        const size = box.getSize(new THREE.Vector3());
+        document.getElementById("hud-dims").textContent =
+          `Bounds: ${size.x.toFixed(2)} × ${size.z.toFixed(2)} × ${size.y.toFixed(2)} m`;
+      }
+      updateClipPlanes();
+    }
+
+    function applyMeshMaterialMode() {
+      if (!activeMesh) return;
+      activeMesh.traverse((child) => {
+        if (!child.isMesh || !child.material) return;
+        const mats = Array.isArray(child.material) ? child.material : [child.material];
+        mats.forEach((m) => {
+          m.clippingPlanes = clipPlanes;
+          m.clipShadows = true;
+          m.side = THREE.DoubleSide;
+          m.wireframe = viewMode === "wire";
+          m.transparent = viewMode === "overlay";
+          m.opacity = viewMode === "overlay" ? 0.45 : 1.0;
+          m.needsUpdate = true;
+        });
       });
+    }
+
+    function updateVisibility() {
+      if (activeSurfels) {
+        activeSurfels.visible = viewMode === "surfel" || viewMode === "overlay";
+      }
+      if (activeMesh) {
+        activeMesh.visible = viewMode === "mesh" || viewMode === "wire" || viewMode === "overlay";
+        applyMeshMaterialMode();
+      }
+      document.querySelectorAll("#dock button[data-mode]").forEach((b) =>
+        b.classList.toggle("active", b.dataset.mode === viewMode)
+      );
+      updateHudCount();
     }
 
     function countTriangles(obj) {
@@ -480,20 +770,43 @@
       return Math.round(total);
     }
 
-    function fitCameraToBox(box) {
-      const size = box.getSize(new THREE.Vector3());
-      const center = box.getCenter(new THREE.Vector3());
-      const maxDim = Math.max(size.x, size.y, size.z, 0.5);
-      const dist = maxDim * 1.65;
-      camera.position.set(center.x + dist, center.y + dist * 0.7, center.z + dist);
+    function updateHudCount() {
+      const sCount = activeSurfels ? activeSurfels.geometry.attributes.position.count : 0;
+      const tCount = activeMesh ? countTriangles(activeMesh) : 0;
+      if (viewMode === "surfel" && sCount) {
+        document.getElementById("hud-count").textContent = `Surfels: ${sCount.toLocaleString()}`;
+      } else if (tCount) {
+        document.getElementById("hud-count").textContent =
+          viewMode === "overlay" && sCount
+            ? `${sCount.toLocaleString()} pts + ${tCount.toLocaleString()} tris`
+            : `Triangles: ${tCount.toLocaleString()}`;
+      } else if (sCount) {
+        document.getElementById("hud-count").textContent = `Surfels: ${sCount.toLocaleString()}`;
+      }
+    }
+
+    function fitCamera(preset = "iso") {
+      const size = modelBounds.getSize(new THREE.Vector3());
+      const center = modelBounds.getCenter(new THREE.Vector3());
+      const dist = Math.max(size.x, size.y, size.z, 0.8) * 1.48;
+      if (preset === "top") {
+        camera.position.set(center.x, center.y + dist * 1.2, center.z + 0.01);
+      } else if (preset === "front") {
+        camera.position.set(center.x, center.y + dist * 0.25, center.z + dist * 1.1);
+      } else if (preset === "side") {
+        camera.position.set(center.x + dist * 1.1, center.y + dist * 0.25, center.z);
+      } else {
+        camera.position.set(center.x + dist * 0.92, center.y + dist * 0.62, center.z + dist * 0.96);
+      }
       controls.target.copy(center);
       controls.update();
     }
 
+    // ---------------- Clipping ----------------
     function updateClipPlanes() {
       const min = modelBounds.min;
       const max = modelBounds.max;
-      const pad = 0.05;
+      const pad = 0.08;
       const vals = [
         Number(document.getElementById("clip-x").value),
         Number(document.getElementById("clip-y").value),
@@ -504,9 +817,9 @@
         const t = vals[i] / 100;
         const limit = (min[axis] - pad) + t * ((max[axis] + pad) - (min[axis] - pad));
         clipPlanes[i].constant = limit;
+        clipMaxUniform[axis] = vals[i] >= 100 ? 1e5 : limit;
       });
     }
-
     ["clip-x", "clip-y", "clip-z"].forEach((id) => {
       document.getElementById(id).addEventListener("input", updateClipPlanes);
     });
@@ -515,7 +828,75 @@
       updateClipPlanes();
     });
 
-    function loadGlb(url, { resetCamera = true, badge = "Loaded" } = {}) {
+    // ---------------- EDL Shading Sliders ----------------
+    document.getElementById("edl-splat").addEventListener("input", (e) => {
+      surfelUniforms.uSplatScale.value = Number(e.target.value);
+      document.getElementById("splat-val").textContent = `${Number(e.target.value).toFixed(2)}×`;
+    });
+    document.getElementById("edl-strength").addEventListener("input", (e) => {
+      edlMat.uniforms.uEdlStrength.value = Number(e.target.value);
+      document.getElementById("edl-val").textContent = Number(e.target.value).toFixed(2);
+    });
+    document.getElementById("edl-shade").addEventListener("input", (e) => {
+      surfelUniforms.uNormalShade.value = Number(e.target.value);
+      document.getElementById("shade-val").textContent = Number(e.target.value).toFixed(2);
+    });
+
+    // ---------------- Dock Controls ----------------
+    document.querySelectorAll("#dock button[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.mode === "mesh" && !activeMesh) return;
+        if (btn.dataset.mode === "wire" && !activeMesh) return;
+        viewMode = btn.dataset.mode;
+        updateVisibility();
+      });
+    });
+    document.querySelectorAll("#dock button[data-cam]").forEach((btn) => {
+      btn.addEventListener("click", () => fitCamera(btn.dataset.cam));
+    });
+    document.getElementById("dock-grid").addEventListener("click", (e) => {
+      gridGroup.visible = !gridGroup.visible;
+      e.target.classList.toggle("active", gridGroup.visible);
+    });
+
+    // ---------------- Loaders: Surfel .bin + GLB ----------------
+    async function loadSurfelsBin(url, { resetCamera = false } = {}) {
+      const buf = await fetch(url).then((r) => r.arrayBuffer());
+      const f32 = new Float32Array(buf);
+      const stride = 10;
+      const count = Math.floor(f32.length / stride);
+      const pos = new Float32Array(count * 3);
+      const nor = new Float32Array(count * 3);
+      const col = new Float32Array(count * 3);
+      const rad = new Float32Array(count);
+
+      for (let i = 0; i < count; i++) {
+        const o = i * stride;
+        const t = i * 3;
+        pos[t] = f32[o]; pos[t + 1] = f32[o + 1]; pos[t + 2] = f32[o + 2];
+        nor[t] = f32[o + 3]; nor[t + 1] = f32[o + 4]; nor[t + 2] = f32[o + 5];
+        col[t] = f32[o + 6]; col[t + 1] = f32[o + 7]; col[t + 2] = f32[o + 8];
+        rad[i] = f32[o + 9];
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute("aNormal", new THREE.BufferAttribute(nor, 3));
+      geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+      geo.setAttribute("aRadius", new THREE.BufferAttribute(rad, 1));
+
+      if (activeSurfels) {
+        worldGroup.remove(activeSurfels);
+        activeSurfels.geometry.dispose();
+      }
+      activeSurfels = new THREE.Points(geo, surfelMaterial);
+      worldGroup.add(activeSurfels);
+      setModelBoundsFromActive();
+      if (resetCamera) fitCamera("iso");
+      updateVisibility();
+    }
+
+    function loadGlb(url, { resetCamera = true, badge = "IMLS Mesh" } = {}) {
       return new Promise((resolve, reject) => {
         const savedPos = camera.position.clone();
         const savedTarget = controls.target.clone();
@@ -524,31 +905,23 @@
         loader.load(
           url,
           (gltf) => {
-            if (activeModel) {
-              scene.remove(activeModel);
-              activeModel = null;
-            }
-            activeModel = gltf.scene;
-            applyClippingToObject(activeModel);
-            scene.add(activeModel);
+            if (activeMesh) worldGroup.remove(activeMesh);
+            activeMesh = gltf.scene;
+            applyMeshMaterialMode();
+            worldGroup.add(activeMesh);
 
-            modelBounds = new THREE.Box3().setFromObject(activeModel);
-            updateClipPlanes();
-
+            setModelBoundsFromActive();
             if (resetCamera) {
-              fitCameraToBox(modelBounds);
+              fitCamera("iso");
             } else {
-              // Preserve camera state across progressive LOD swaps
               camera.position.copy(savedPos);
               camera.quaternion.copy(savedQuat);
               controls.target.copy(savedTarget);
               controls.update();
             }
-
-            document.getElementById("hud-tris").textContent =
-              `Triangles: ${countTriangles(activeModel).toLocaleString()}`;
             document.getElementById("lod-badge").textContent = badge;
-            resolve(activeModel);
+            updateVisibility();
+            resolve(activeMesh);
           },
           undefined,
           reject
@@ -556,16 +929,16 @@
       });
     }
 
-    // Progressive LOD swapper (no camera reset)
     async function runProgressiveLod(urls) {
       lodUrls = urls;
-      document.getElementById("lod-controls").style.display = "block";
+      document.getElementById("lod-controls").style.display = "flex";
       const order = ["low", "medium", "high"].filter((k) => Boolean(urls[k]));
       for (let i = 0; i < order.length; i++) {
         const level = order[i];
         document.querySelectorAll("#lod-controls button").forEach((b) =>
           b.classList.toggle("active", b.dataset.lod === level)
         );
+        viewMode = "mesh";
         await loadGlb(urls[level], {
           resetCamera: i === 0,
           badge: `LOD: ${level.toUpperCase()}`,
@@ -580,21 +953,113 @@
         document.querySelectorAll("#lod-controls button").forEach((b) =>
           b.classList.toggle("active", b.dataset.lod === level)
         );
+        viewMode = "mesh";
         await loadGlb(lodUrls[level], { resetCamera: false, badge: `LOD: ${level.toUpperCase()}` });
       });
     });
 
-    // Outliner population from segments.json
+    // ---------------- Instant Procedural EDL Surfel Showcase ----------------
+    function buildInstantShowcaseSurfels() {
+      const pts = [];
+      const add = (x, y, z, nx, ny, nz, r, g, b, rad) =>
+        pts.push(x, y, z, nx, ny, nz, r, g, b, rad);
+
+      // Architectural floor slab
+      for (let gx = -1.9; gx <= 1.9; gx += 0.055) {
+        for (let gy = -1.6; gy <= 1.6; gy += 0.055) {
+          const isLine = (Math.abs(((gx + 3) % 0.6)) < 0.04) || (Math.abs(((gy + 3) % 0.6)) < 0.04);
+          const col = isLine ? [0.22, 0.28, 0.36] : [0.38, 0.43, 0.50];
+          add(gx, gy, 0.0, 0, 0, 1, col[0], col[1], col[2], 0.042);
+        }
+      }
+
+      // Helper: crisp box surface
+      const addBox = (cx, cy, z0, sx, sy, sz, col, step = 0.032) => {
+        for (let u = -sx / 2; u <= sx / 2; u += step) {
+          for (let v = -sy / 2; v <= sy / 2; v += step) {
+            add(cx + u, cy + v, z0 + sz, 0, 0, 1, col[0], col[1], col[2], step * 0.86);
+          }
+          for (let w = 0; w <= sz; w += step) {
+            add(cx + u, cy - sy / 2, z0 + w, 0, -1, 0, col[0], col[1], col[2], step * 0.86);
+            add(cx + u, cy + sy / 2, z0 + w, 0, 1, 0, col[0], col[1], col[2], step * 0.86);
+          }
+        }
+        for (let v = -sy / 2; v <= sy / 2; v += step) {
+          for (let w = 0; w <= sz; w += step) {
+            add(cx - sx / 2, cy + v, z0 + w, -1, 0, 0, col[0], col[1], col[2], step * 0.86);
+            add(cx + sx / 2, cy + v, z0 + w, 1, 0, 0, col[0], col[1], col[2], step * 0.86);
+          }
+        }
+      };
+
+      // Helper: crisp cylinder + cap
+      const addCyl = (cx, cy, z0, rad, h, col, step = 0.03) => {
+        const segs = Math.max(24, Math.floor((2 * Math.PI * rad) / step));
+        for (let i = 0; i < segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          const nx = Math.cos(a), ny = Math.sin(a);
+          for (let w = 0; w <= h; w += step) {
+            add(cx + nx * rad, cy + ny * rad, z0 + w, nx, ny, 0, col[0], col[1], col[2], step * 0.9);
+          }
+        }
+        for (let rr = 0.0; rr <= rad; rr += step) {
+          const n = Math.max(6, Math.floor((2 * Math.PI * rr) / step));
+          for (let i = 0; i < n; i++) {
+            const a = (i / n) * Math.PI * 2;
+            add(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, z0 + h, 0, 0, 1, col[0], col[1], col[2], step * 0.88);
+          }
+        }
+      };
+
+      // Stepped industrial plinth + crimson turbine housing + amber hatch
+      addBox(-0.82, -0.22, 0.0, 0.92, 0.72, 0.14, [0.28, 0.34, 0.42], 0.035);
+      addBox(-0.82, -0.22, 0.14, 0.66, 0.50, 0.60, [0.88, 0.30, 0.24], 0.03);
+      addBox(-0.82, -0.22, 0.74, 0.38, 0.28, 0.08, [0.95, 0.70, 0.18], 0.028);
+
+      // Flanged cooling tank + 4 metallic fins
+      addCyl(0.72, 0.24, 0.0, 0.31, 0.96, [0.18, 0.62, 0.90], 0.03);
+      [0.14, 0.39, 0.64, 0.89].forEach((zf) =>
+        addCyl(0.72, 0.24, zf, 0.38, 0.055, [0.78, 0.84, 0.92], 0.026)
+      );
+
+      // Control pedestal tower + beacon cap
+      addBox(0.12, -0.82, 0.0, 0.36, 0.36, 1.04, [0.19, 0.78, 0.58], 0.03);
+      addCyl(0.12, -0.82, 1.04, 0.14, 0.16, [0.96, 0.84, 0.24], 0.024);
+
+      const n = pts.length / 10;
+      const pos = new Float32Array(n * 3);
+      const nor = new Float32Array(n * 3);
+      const col = new Float32Array(n * 3);
+      const rad = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const o = i * 10, t = i * 3;
+        pos[t] = pts[o]; pos[t + 1] = pts[o + 1]; pos[t + 2] = pts[o + 2];
+        nor[t] = pts[o + 3]; nor[t + 1] = pts[o + 4]; nor[t + 2] = pts[o + 5];
+        col[t] = pts[o + 6]; col[t + 1] = pts[o + 7]; col[t + 2] = pts[o + 8];
+        rad[i] = pts[o + 9];
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute("aNormal", new THREE.BufferAttribute(nor, 3));
+      geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+      geo.setAttribute("aRadius", new THREE.BufferAttribute(rad, 1));
+
+      activeSurfels = new THREE.Points(geo, surfelMaterial);
+      worldGroup.add(activeSurfels);
+      setModelBoundsFromActive();
+      fitCamera("iso");
+      updateVisibility();
+    }
+
+    // ---------------- Outliner ----------------
     async function populateOutliner(segmentsUrl, sceneRoot) {
       const list = document.getElementById("outliner-list");
       list.innerHTML = "";
-      segmentNodes.clear();
       const data = await fetch(segmentsUrl).then((r) => r.json());
+      document.getElementById("outliner-count").textContent = `${data.segments.length} nodes`;
 
       data.segments.forEach((seg) => {
-        const node = sceneRoot.getObjectByName(seg.id);
-        if (node) segmentNodes.set(seg.id, node);
-
+        const node = sceneRoot ? sceneRoot.getObjectByName(seg.id) : null;
         const item = document.createElement("div");
         item.className = "seg-item";
         const rgb = seg.color ? seg.color.map((c) => Math.round(c * 255)) : [56, 189, 248];
@@ -613,36 +1078,53 @@
           if (node) node.visible = cb.checked;
         });
         item.addEventListener("click", () => {
-          if (node) fitCameraToBox(new THREE.Box3().setFromObject(node));
+          if (node) {
+            const b = new THREE.Box3().setFromObject(node);
+            if (!b.isEmpty()) {
+              const s = b.getSize(new THREE.Vector3());
+              const c = b.getCenter(new THREE.Vector3());
+              const d = Math.max(s.x, s.y, s.z, 0.4) * 1.9;
+              camera.position.set(c.x + d, c.y + d * 0.7, c.z + d);
+              controls.target.copy(c);
+              controls.update();
+            }
+          }
         });
         list.appendChild(item);
       });
     }
 
-    // 3D Tape Measure
+    // ---------------- Tape Measure ----------------
     function clearMeasurements() {
       measurePoints = [];
       while (measureGroup.children.length) measureGroup.remove(measureGroup.children[0]);
       document.getElementById("measure-output").textContent =
-        "Click two points on the mesh surface to measure distance.";
+        "Click two points on any mesh or surfel surface to measure distance.";
       document.getElementById("measure-banner").style.display = "none";
     }
-
-    document.getElementById("btn-measure-clear").addEventListener("click", clearMeasurements);
-    document.getElementById("btn-measure-toggle").addEventListener("click", (e) => {
+    function toggleMeasure() {
       measureEnabled = !measureEnabled;
-      e.target.textContent = measureEnabled ? "Disable Measure Mode" : "Enable Measure Mode";
-      e.target.classList.toggle("active", measureEnabled);
-      document.getElementById("hud-mode").textContent = measureEnabled ? "Measure" : "Orbit";
-    });
+      document.getElementById("btn-measure-toggle").textContent =
+        measureEnabled ? "Disable Measure Mode" : "Enable Measure Mode";
+      document.getElementById("btn-measure-toggle").classList.toggle("active", measureEnabled);
+      document.getElementById("dock-measure").classList.toggle("active", measureEnabled);
+    }
+    document.getElementById("btn-measure-clear").addEventListener("click", clearMeasurements);
+    document.getElementById("btn-measure-toggle").addEventListener("click", toggleMeasure);
+    document.getElementById("dock-measure").addEventListener("click", toggleMeasure);
 
     renderer.domElement.addEventListener("pointerdown", (ev) => {
-      if (!measureEnabled || !activeModel || ev.button !== 0) return;
+      if (!measureEnabled || ev.button !== 0) return;
+      const targets = [];
+      if (activeMesh && activeMesh.visible) targets.push(activeMesh);
+      if (activeSurfels && activeSurfels.visible) targets.push(activeSurfels);
+      if (!targets.length) return;
+
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObject(activeModel, true);
+      const hits = raycaster.intersectObjects(targets, true);
       if (!hits.length) return;
 
       const p = hits[0].point.clone();
@@ -650,16 +1132,15 @@
       measurePoints.push(p);
 
       const dot = new THREE.Mesh(
-        new THREE.SphereGeometry(0.025, 16, 16),
+        new THREE.SphereGeometry(0.028, 16, 16),
         new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
       );
       dot.position.copy(p);
       measureGroup.add(dot);
 
       if (measurePoints.length === 2) {
-        const lineGeo = new THREE.BufferGeometry().setFromPoints(measurePoints);
         const line = new THREE.Line(
-          lineGeo,
+          new THREE.BufferGeometry().setFromPoints(measurePoints),
           new THREE.LineBasicMaterial({ color: 0x38bdf8 })
         );
         measureGroup.add(line);
@@ -672,12 +1153,29 @@
       }
     });
 
-    // WebSocket telemetry helper with clean close/reconnect
+    // ---------------- WebSocket Telemetry + RAM Sparkline ----------------
+    function pushRamSample(ram) {
+      ramHistory.push(ram);
+      if (ramHistory.length > 40) ramHistory.shift();
+      const max = Math.max(...ramHistory, 1);
+      const min = Math.min(...ramHistory, 0);
+      const span = Math.max(max - min, 1);
+      const pts = ramHistory
+        .map((v, i) => {
+          const x = (i / Math.max(ramHistory.length - 1, 1)) * 240;
+          const y = 25 - ((v - min) / span) * 22;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        })
+        .join(" ");
+      document.querySelector("#ram-spark polyline").setAttribute("points", pts);
+    }
+
     function watchJob(jobId, prefix, onComplete) {
       if (activeSocket) {
         activeSocket.close();
         activeSocket = null;
       }
+      if (prefix === "conv") ramHistory = [];
       const proto = location.protocol === "https:" ? "wss:" : "ws:";
       const ws = new WebSocket(`${proto}//${location.host}/api/ws/jobs/${jobId}`);
       activeSocket = ws;
@@ -694,9 +1192,16 @@
         stageEl.textContent = msg.stage || msg.status;
         pctEl.textContent = `${msg.pct ?? 0}%`;
         barEl.style.width = `${msg.pct ?? 0}%`;
-        if (msg.ram_mb != null) ramEl.textContent = `RAM: ${Number(msg.ram_mb).toFixed(1)} MB`;
+        if (msg.ram_mb != null) {
+          ramEl.textContent = `RAM: ${Number(msg.ram_mb).toFixed(1)} MB`;
+          if (prefix === "conv") pushRamSample(Number(msg.ram_mb));
+        }
         if (msg.status === "completed") {
           wsEl.textContent = "WS: done";
+          if (prefix === "conv" && msg.result?.peak_ram_mb) {
+            document.getElementById("conv-time").textContent =
+              `Peak: ${Number(msg.result.peak_ram_mb).toFixed(0)} MB`;
+          }
           ws.close();
           await onComplete(msg);
         } else if (msg.status === "failed") {
@@ -722,17 +1227,50 @@
         a.textContent = name;
         container.appendChild(a);
       });
-      document.getElementById(wrapId).style.display = "block";
+      document.getElementById(wrapId).style.display = "flex";
     }
 
-    // Submit Convert
-    document.getElementById("btn-convert").addEventListener("click", async () => {
-      const fileInput = document.getElementById("conv-file");
-      if (!fileInput.files.length) return alert("Select a point cloud file first.");
+    async function handleConvertCompleted(job, label) {
+      const urls = job.download_urls || {};
+      renderDownloadLinks("conv-dl-links", "conv-downloads", urls);
+      document.getElementById("hud-scene").textContent = label;
+
+      if (urls["surfels.bin"]) {
+        await loadSurfelsBin(urls["surfels.bin"], { resetCamera: true });
+      }
+      if (urls["mesh.glb"]) {
+        viewMode = urls["surfels.bin"] ? "surfel" : "mesh";
+        await loadGlb(urls["mesh.glb"], {
+          resetCamera: !urls["surfels.bin"],
+          badge: urls["surfels.bin"] ? "EDL + IMLS" : "IMLS Mesh",
+        });
+      } else if (urls["segmented_scene.glb"]) {
+        viewMode = "mesh";
+        const root = await loadGlb(urls["segmented_scene.glb"], {
+          resetCamera: true,
+          badge: "Segmented",
+        });
+        if (urls["segments.json"]) await populateOutliner(urls["segments.json"], root);
+      } else if (urls["lod_low.glb"] || urls["lod_high.glb"]) {
+        await runProgressiveLod({
+          low: urls["lod_low.glb"],
+          medium: urls["lod_medium.glb"],
+          high: urls["lod_high.glb"],
+        });
+      }
+      if (urls["segments.json"] && !urls["segmented_scene.glb"]) {
+        await populateOutliner(urls["segments.json"], activeMesh);
+      }
+      updateVisibility();
+    }
+
+    async function submitConvertFile(file) {
       const form = new FormData();
-      form.append("file", fileInput.files[0]);
+      form.append("file", file);
       form.append("algo", document.getElementById("conv-algo").value);
       form.append("colormap", document.getElementById("conv-cmap").value);
+      form.append("imls_resolution", document.getElementById("conv-res").value);
+      form.append("export_surfels", document.getElementById("conv-surfels").checked);
       form.append("depth", document.getElementById("conv-depth").value);
       const voxel = document.getElementById("conv-voxel").value;
       if (voxel) form.append("voxel_size", voxel);
@@ -741,28 +1279,45 @@
 
       const res = await fetch("/api/jobs/convert", { method: "POST", body: form });
       const { job_id } = await res.json();
-      watchJob(job_id, "conv", async (job) => {
-        const urls = job.download_urls || {};
-        renderDownloadLinks("conv-dl-links", "conv-downloads", urls);
-        if (urls["segmented_scene.glb"] && urls["segments.json"]) {
-          const root = await loadGlb(urls["segmented_scene.glb"], {
-            resetCamera: true,
-            badge: "Segmented",
-          });
-          await populateOutliner(urls["segments.json"], root);
-        } else if (urls["lod_low.glb"] || urls["lod_high.glb"]) {
-          await runProgressiveLod({
-            low: urls["lod_low.glb"],
-            medium: urls["lod_medium.glb"],
-            high: urls["lod_high.glb"],
-          });
-        } else if (urls["mesh.glb"]) {
-          await loadGlb(urls["mesh.glb"], { resetCamera: true, badge: "Mesh" });
-        }
-      });
+      watchJob(job_id, "conv", (job) => handleConvertCompleted(job, file.name));
+    }
+
+    document.getElementById("btn-convert").addEventListener("click", () => {
+      const fi = document.getElementById("conv-file");
+      if (!fi.files.length) return alert("Select a .e57, .ply, or .pcd file first.");
+      submitConvertFile(fi.files[0]);
     });
 
-    // Submit QA Compare
+    document.getElementById("btn-demo").addEventListener("click", async () => {
+      const form = new FormData();
+      form.append("imls_resolution", document.getElementById("conv-res").value);
+      form.append("segment", document.getElementById("conv-segment").checked);
+      const res = await fetch("/api/jobs/demo", { method: "POST", body: form });
+      const { job_id } = await res.json();
+      watchJob(job_id, "conv", (job) => handleConvertCompleted(job, "Industrial Demo (Backend)"));
+    });
+
+    // Drag-and-drop onto viewport
+    const viewport = document.getElementById("viewport");
+    const dropOverlay = document.getElementById("drop-overlay");
+    ["dragenter", "dragover"].forEach((e) =>
+      viewport.addEventListener(e, (ev) => {
+        ev.preventDefault();
+        dropOverlay.classList.add("show");
+      })
+    );
+    ["dragleave", "drop"].forEach((e) =>
+      viewport.addEventListener(e, (ev) => {
+        ev.preventDefault();
+        dropOverlay.classList.remove("show");
+      })
+    );
+    viewport.addEventListener("drop", (ev) => {
+      const file = ev.dataTransfer?.files?.[0];
+      if (file) submitConvertFile(file);
+    });
+
+    // QA Compare
     document.getElementById("btn-qa").addEventListener("click", async () => {
       const refInput = document.getElementById("qa-ref");
       const tgtInput = document.getElementById("qa-tgt");
@@ -780,7 +1335,9 @@
         const urls = job.download_urls || {};
         renderDownloadLinks("qa-dl-links", "qa-downloads", urls);
         if (urls["deviation_heatmap.glb"]) {
+          viewMode = "mesh";
           await loadGlb(urls["deviation_heatmap.glb"], { resetCamera: true, badge: "QA Heatmap" });
+          document.getElementById("hud-scene").textContent = "QA Deviation Heatmap";
         }
         if (urls["qa_report.json"]) {
           const qa = await fetch(urls["qa_report.json"]).then((r) => r.json());
@@ -793,17 +1350,76 @@
       });
     });
 
-    // Resize + render loop
+    // ---------------- Axes Gizmo Sync ----------------
+    const gVecX = new THREE.Vector3();
+    const gVecY = new THREE.Vector3();
+    const gVecZ = new THREE.Vector3();
+    const invQuat = new THREE.Quaternion();
+    function updateGizmo() {
+      invQuat.copy(camera.quaternion).invert();
+      gVecX.set(20, 0, 0).applyQuaternion(invQuat);
+      gVecY.set(0, 20, 0).applyQuaternion(invQuat);
+      gVecZ.set(0, 0, 20).applyQuaternion(invQuat);
+      document.getElementById("gz-x").setAttribute("x2", gVecX.x.toFixed(1));
+      document.getElementById("gz-x").setAttribute("y2", (-gVecX.y).toFixed(1));
+      document.getElementById("gt-x").setAttribute("x", (gVecX.x * 1.25 - 3).toFixed(1));
+      document.getElementById("gt-x").setAttribute("y", (-gVecX.y * 1.25 + 3).toFixed(1));
+      document.getElementById("gz-y").setAttribute("x2", gVecY.x.toFixed(1));
+      document.getElementById("gz-y").setAttribute("y2", (-gVecY.y).toFixed(1));
+      document.getElementById("gt-y").setAttribute("x", (gVecY.x * 1.25 - 3).toFixed(1));
+      document.getElementById("gt-y").setAttribute("y", (-gVecY.y * 1.25 + 3).toFixed(1));
+      document.getElementById("gz-z").setAttribute("x2", gVecZ.x.toFixed(1));
+      document.getElementById("gz-z").setAttribute("y2", (-gVecZ.y).toFixed(1));
+      document.getElementById("gt-z").setAttribute("x", (gVecZ.x * 1.25 - 3).toFixed(1));
+      document.getElementById("gt-z").setAttribute("y", (-gVecZ.y * 1.25 + 3).toFixed(1));
+    }
+
+    // ---------------- Resize + 2-Pass Render Loop ----------------
     window.addEventListener("resize", () => {
-      camera.aspect = host.clientWidth / host.clientHeight;
+      const w = host.clientWidth, h = host.clientHeight;
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(host.clientWidth, host.clientHeight);
+      renderer.setSize(w, h);
+      const pr = renderer.getPixelRatio();
+      rtWidth = Math.max(1, Math.floor(w * pr));
+      rtHeight = Math.max(1, Math.floor(h * pr));
+      renderTarget.setSize(rtWidth, rtHeight);
+      edlMat.uniforms.uResolution.value.set(rtWidth, rtHeight);
+      surfelUniforms.uScale.value = h * pr * 0.5;
     });
+
+    let frameCount = 0;
+    let lastFpsTime = performance.now();
     function animate() {
       requestAnimationFrame(animate);
       controls.update();
-      renderer.render(scene, camera);
+      updateGizmo();
+
+      if (activeSurfels && activeSurfels.visible && edlMat.uniforms.uEdlStrength.value > 0.01) {
+        // Render scene to offscreen RT with depth buffer, then composite EDL pass
+        renderer.setRenderTarget(renderTarget);
+        renderer.clear();
+        renderer.render(scene, camera);
+        renderer.setRenderTarget(null);
+        renderer.clear();
+        renderer.render(edlScene, edlCam);
+      } else {
+        renderer.setRenderTarget(null);
+        renderer.render(scene, camera);
+      }
+
+      frameCount++;
+      const now = performance.now();
+      if (now - lastFpsTime >= 600) {
+        const fps = Math.round((frameCount * 1000) / (now - lastFpsTime));
+        document.getElementById("hud-fps").textContent = `${fps} FPS`;
+        frameCount = 0;
+        lastFpsTime = now;
+      }
     }
+
+    // Populate instant rich showcase on first paint so viewport is never blank
+    buildInstantShowcaseSurfels();
     animate();
   </script>
 </body>

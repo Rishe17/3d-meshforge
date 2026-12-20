@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from ..demo import build_demo_scene_ply
 from ..pipeline import (
     compare_geometries,
     load_point_cloud,
@@ -64,8 +65,10 @@ def create_app(jobs_dir: Optional[Path] = None) -> FastAPI:
     @app.post("/api/jobs/convert", status_code=202)
     async def submit_convert(
         file: UploadFile = File(...),
-        algo: str = Form("poisson"),
+        algo: str = Form("imls"),
         voxel_size: Optional[float] = Form(None),
+        imls_resolution: int = Form(96),
+        export_surfels: bool = Form(True),
         streaming: bool = Form(False),
         tile_size: float = Form(2.0),
         segment: bool = Form(False),
@@ -95,6 +98,8 @@ def create_app(jobs_dir: Optional[Path] = None) -> FastAPI:
                     algo=algo,
                     voxel_size=voxel_size,
                     depth=depth,
+                    imls_resolution=imls_resolution,
+                    export_surfel_cloud=export_surfels,
                     colormap=colormap,
                     progress_cb=progress_cb,
                 )
@@ -110,6 +115,41 @@ def create_app(jobs_dir: Optional[Path] = None) -> FastAPI:
                 )
                 del clean_pcd
                 res["segments"] = seg_res
+            return res
+
+        manager.run_in_background(job.job_id, _task)
+        return JSONResponse(status_code=202, content={"job_id": job.job_id, "status": "queued"})
+
+    @app.post("/api/jobs/demo", status_code=202)
+    async def submit_demo(
+        imls_resolution: int = Form(88),
+        segment: bool = Form(True),
+    ) -> JSONResponse:
+        job = manager.create_job("convert")
+        input_path = manager.input_dir(job.job_id) / "industrial_demo.ply"
+
+        def _task(progress_cb) -> dict:
+            build_demo_scene_ply(input_path)
+            res = run_conversion_pipeline(
+                input_path,
+                job.output_dir,
+                algo="imls",
+                voxel_size=0.035,
+                imls_resolution=imls_resolution,
+                export_surfel_cloud=True,
+                smooth_iterations=2,
+                progress_cb=progress_cb,
+            )
+            if segment:
+                raw_pcd = load_point_cloud(input_path)
+                clean_pcd, _ = preprocess_point_cloud(raw_pcd, voxel_size=0.04)
+                del raw_pcd
+                res["segments"] = segment_point_cloud(
+                    clean_pcd,
+                    job.output_dir,
+                    progress_cb=progress_cb,
+                )
+                del clean_pcd
             return res
 
         manager.run_in_background(job.job_id, _task)
