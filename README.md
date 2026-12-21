@@ -9,6 +9,8 @@ A headless, cross-platform spatial digital twin and QA inspection pipeline engin
 ![Docker](https://img.shields.io/badge/Deploy-Docker-2496ED?logo=docker&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
+**[Live WebGL Surfel Studio (GitHub Pages)](https://rishe17.github.io/3d-meshforge/)** *(procedural showcase runs in-browser; run Docker/FastAPI locally for file upload & QA compare)*
+
 </div>
 
 ---
