@@ -2,15 +2,12 @@
 
 # 3d-meshforge
 
-A headless, cross-platform spatial digital twin and QA inspection pipeline engineered for industrial LiDAR and laser-scan point clouds. Seamlessly pairs **Edge-Aware RIMLS meshes** with **lossless 2-pass EDL oriented surfels**.
+A headless, cross-platform spatial digital twin and QA inspection pipeline engineered for industrial LiDAR and laser-scan point clouds. Pairs **Edge-Aware RIMLS meshes** with **lossless 2-pass EDL oriented surfels**.
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
-![Mesh Path](https://img.shields.io/badge/Mesh%20Path-RIMLS%20%2B%20Marching%20Cubes-E65100?logo=scipy&logoColor=white)
-![Detail Path](https://img.shields.io/badge/Detail%20Path-40B%20EDL%20Surfels-C62828?logo=webgl&logoColor=white)
-![Scan Ingest](https://img.shields.io/badge/Ingest-E57%20%C2%B7%20PLY%20%C2%B7%20PCD-F59E0B?logo=numpy&logoColor=white)
-![API](https://img.shields.io/badge/API-FastAPI%20%2B%20WebSocket-009688?logo=fastapi&logoColor=white)
-![Viewer](https://img.shields.io/badge/Viewer-Three.js%20ESM%20%2B%20GLSL-049EF4?logo=threedotjs&logoColor=white)
-![Deploy](https://img.shields.io/badge/Deploy-Docker%20Multi--Stage-2496ED?logo=docker&logoColor=white)
+![FastAPI](https://img.shields.io/badge/API-FastAPI%20%2B%20WebSocket-009688?logo=fastapi&logoColor=white)
+![Docker](https://img.shields.io/badge/Deploy-Docker-2496ED?logo=docker&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
 </div>
 
@@ -252,4 +249,4 @@ Current known trade-offs targeted for next iterations:
 ---
 
 ## License
-MIT (or repository owner's chosen license).
+MIT — see [LICENSE](LICENSE).

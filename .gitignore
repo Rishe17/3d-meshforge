@@ -1,12 +1,27 @@
-.venv/
+# Python
 __pycache__/
 *.py[cod]
+*$py.class
 *.egg-info/
 dist/
 build/
+
+# Virtual environments & secrets
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Testing / tooling caches
 .pytest_cache/
 .coverage
 htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Pipeline outputs & 3D assets
 outputs/
 jobs/
 *.glb
@@ -16,4 +31,13 @@ jobs/
 *.pcd
 *.e57
 !tests/fixtures/*.ply
+
+# Logs & local notes
+*.log
 PROJECT_DEEP_DIVE.md
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
